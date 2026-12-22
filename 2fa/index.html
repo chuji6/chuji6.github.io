@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline'">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#EDEDF4" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#111318" media="(prefers-color-scheme:dark)">
+<title>验证码</title>
+<style>
+:root{--bg:#EDEDF4;--card:#F9F9FF;--on:#191C20;--on2:#44474E;--pri:#415F91;--onpri:#fff;--sel:#D6E3FF;--err:#BA1A1A;--inv:#2E3036;--invon:#F0F0F7;--invpri:#AAC7FF;--line:#C4C6D0;--ease:cubic-bezier(.2,0,0,1)}
+@media(prefers-color-scheme:dark){:root{--bg:#111318;--card:#1D2024;--on:#E2E2E9;--on2:#C4C6D0;--pri:#AAC7FF;--onpri:#0A305F;--sel:#284777;--err:#FFB4AB;--inv:#E2E2E9;--invon:#2E3036;--invpri:#415F91;--line:#44474E}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--on);font:1rem/1.45 "Google Sans Text",Roboto,"Noto Sans CJK SC","Noto Sans SC",system-ui,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;padding:0;background:none;cursor:pointer;position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--pri);outline-offset:-3px}
+h2{font-weight:400;margin:0 0 16px;overflow-wrap:anywhere}
+.rip{position:absolute;border-radius:50%;background:currentColor;pointer-events:none;opacity:0}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sw{display:grid;grid-template-columns:minmax(0,1fr)}
+.sw>span{grid-area:1/1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw>.out{opacity:0;transition:opacity .2s}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#app{height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+header{height:64px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 24px;gap:8px}
+header>b{font-size:1.375rem;font-weight:400;opacity:0;transition:opacity .2s;white-space:nowrap;overflow:hidden}
+header.s>b{opacity:1}
+#eb{width:48px;height:48px;border-radius:24px;display:grid;place-items:center;flex:none;transition:background .2s,opacity .2s,border-radius .3s var(--ease)}
+#eb svg{grid-area:1/1;transition:opacity .2s,transform .3s var(--ease)}
+#eb .b{opacity:0;transform:rotate(-45deg)}
+#eb[aria-pressed=true]{background:var(--sel);border-radius:14px}
+#eb[aria-pressed=true] .a{opacity:0;transform:rotate(45deg)}
+#eb[aria-pressed=true] .b{opacity:1;transform:none}
+#eb:disabled{opacity:.3}
+.panes{flex:1;min-height:0;display:flex}
+main{flex:1;min-width:0;overflow-y:auto;padding:0 16px calc(120px + env(safe-area-inset-bottom))}
+h1{font-size:2.25rem;line-height:1.2;font-weight:400;margin:24px 8px 4px}
+#hint{color:var(--on2);margin:0 8px 24px;font-size:.875rem}
+.fold{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:.35s var(--ease)}
+.fold.on{grid-template-rows:1fr;opacity:1;visibility:visible}
+.fold>div{overflow:hidden;min-height:0;text-align:center}
+.hero{display:inline-grid;place-items:center;width:96px;height:96px;border-radius:36px;background:var(--sel);margin:8px 0 16px;transform:rotate(-8deg)}
+.hero svg{width:44px;height:44px;color:var(--pri)}
+.fold p{color:var(--on2);margin:-8px 8px 28px}
+#warn p{color:var(--err);margin:0 8px 16px;text-align:left}
+ul{list-style:none;margin:0;padding:0}
+li{margin-top:2px;overflow:hidden;border-radius:4px;transition:border-radius .25s}
+li:first-child{margin:0;border-top-left-radius:24px;border-top-right-radius:24px}
+li:last-child{border-bottom-left-radius:24px;border-bottom-right-radius:24px}
+.row{display:flex;width:100%;align-items:center;gap:16px;padding:14px 16px;min-height:76px;background:var(--card);text-align:left;transition:background .25s}
+.row:active{background:var(--sel)}
+.av{width:48px;height:48px;flex:none;display:grid;place-items:center;font-size:20px;font-weight:500;color:var(--f)}
+.av>*{grid-area:1/1}
+.av b{display:grid}
+.av .ring{width:48px;height:48px;transform:rotate(-90deg);stroke-width:2.5}
+.tr{stroke:var(--line);opacity:.5}
+.rg{stroke:var(--pri);stroke-dasharray:100 100;transition:stroke-dashoffset .25s linear,stroke .3s}
+.av i{width:36px;height:36px;border-radius:50%;background:var(--d)}
+.av b,.chk{font-weight:500;transition:opacity .2s,transform .35s cubic-bezier(.3,1.8,.5,1)}
+.chk,.ok .av b{opacity:0;transform:scale(.4)}
+.ok .chk{opacity:1;transform:none}
+.c0{--d:#D3E3FD;--f:#0842A0}.c1{--d:#C4EED0;--f:#0F5223}.c2{--d:#FFE08D;--f:#5C4200}.c3{--d:#FFD8E4;--f:#8C1D4A}.c4{--d:#E9DDFF;--f:#4A2B8C}.c5{--d:#BDEBF3;--f:#004F58}
+.plus{--d:var(--pri);--f:var(--onpri)}
+.tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.nm{font-size:1.0625rem}
+.code{font-size:min(2rem,10vw);line-height:1.3;font-variant-numeric:tabular-nums;letter-spacing:.02em;color:var(--pri)}
+.sub,.small{font-size:.875rem;color:var(--on2)}
+.end{display:grid;place-items:center;min-width:28px;color:var(--on2);font-size:.875rem;font-variant-numeric:tabular-nums}
+.end>*{grid-area:1/1;transition:opacity .2s,color .3s}
+.end svg,.editing .sec{opacity:0}
+.editing .end svg{opacity:1}
+.urgent .code,.urgent .sec,.urgent .big{color:var(--err)}
+.urgent .rg{stroke:var(--err)}
+.code,.big{transition:color .3s}
+.foot{color:var(--on2);font-size:.8125rem;margin:20px 8px}
+#detail{display:none;flex:1;min-width:0;overflow:auto;padding:0 24px 24px 8px}
+.stack{display:grid;min-height:100%;place-items:center;text-align:center;background:var(--card);border-radius:28px;padding:32px 24px}
+.stack>*{grid-area:1/1;width:100%;min-width:0;transition:opacity .25s,visibility .25s}
+.pane,.stack.has .none{opacity:0;visibility:hidden}
+.stack.has .pane{opacity:1;visibility:visible}
+.pane h2{font-size:1.75rem;margin:0}
+.big{font-size:clamp(2.25rem,6vw,4.5rem);font-variant-numeric:tabular-nums;color:var(--pri);margin:24px 0 8px}
+.meter{height:8px;max-width:320px;margin:0 auto 12px;border-radius:4px;overflow:hidden;background:var(--line)}
+.meter i{display:block;height:100%;background:var(--pri);transform-origin:left;transition:transform .25s linear,background .3s}
+.urgent .meter i{background:var(--err)}
+.acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:16px 24px calc(16px + env(safe-area-inset-bottom))}
+.pane .acts{justify-content:center;padding:24px 0 0}
+.btn{min-height:48px;padding:8px 24px;border-radius:24px;color:var(--pri);font-weight:500;transition:border-radius .25s var(--ease)}
+.btn:active{border-radius:12px}
+.btn.f{background:var(--pri);color:var(--onpri)}
+.btn.del{color:var(--err);margin-right:auto;padding:8px 12px}
+#scrim{position:fixed;inset:0;background:#0007;opacity:0;visibility:hidden;transition:.3s;z-index:2}
+#scrim.on{opacity:1;visibility:visible}
+.sheet{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:560px;max-height:calc(100% - env(safe-area-inset-top) - 16px);display:flex;flex-direction:column;background:var(--card);border-radius:28px 28px 0 0;z-index:3;outline:0;opacity:0;visibility:hidden;transform:translateY(100%);transition:transform .4s var(--ease),opacity .25s,visibility .4s}
+.sheet.on{opacity:1;visibility:visible;transform:none;transition:transform .45s var(--ease),opacity .2s,visibility 0s}
+.body{overflow:auto;min-height:0;padding:24px 24px 0}
+.sheet h2{font-size:1.5rem}
+label{display:block;font-size:.875rem;color:var(--on2);margin-bottom:14px}
+input,textarea{display:block;width:100%;margin-top:6px;padding:12px 16px;font-size:1rem;color:var(--on);background:transparent;border:1px solid var(--line);border-radius:14px;resize:none}
+input:focus,textarea:focus{outline:2px solid var(--pri);outline-offset:-1px}
+.msg{font-size:.875rem;color:var(--pri);margin:-6px 4px 12px;min-height:2.9em}
+.msg>span{white-space:normal}
+.msg .bad{color:var(--err)}
+#snack{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));margin:auto;max-width:520px;min-height:56px;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 20px;background:var(--inv);color:var(--invon);border-radius:18px;z-index:4;opacity:0;visibility:hidden;transform:translateY(16px);transition:.25s var(--ease)}
+#snack.on{opacity:1;visibility:visible;transform:none}
+#sm{flex:1;min-width:0}
+#sm>span{white-space:normal;overflow-wrap:anywhere}
+#sa{min-height:44px;padding:0 14px;border-radius:22px;color:var(--invpri);font-weight:500;white-space:nowrap;transition:opacity .2s,visibility .2s}
+#sa.off{opacity:0;visibility:hidden}
+@media(max-width:360px){main{padding-left:10px;padding-right:10px}.row{gap:12px;padding:12px}header{padding-left:18px}.acts{padding-left:16px;padding-right:16px}}
+@media(min-width:720px){
+main{flex:0 0 clamp(340px,42%,460px)}
+#detail{display:block}
+.row.sel{background:var(--sel)}
+.sheet{top:0;height:fit-content;border-radius:28px;transform:scale(.92)}
+}
+@media(prefers-reduced-motion:reduce){.sheet,.sheet.on,#snack,.av b,.chk,#eb svg{transform:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><b aria-hidden="true">验证码</b><button id="eb" aria-label="编辑账号" aria-pressed="false" disabled><svg class="a" viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg><svg class="b" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></header>
+<div class="panes">
+<main>
+<h1>验证码</h1>
+<div id="hint" class="sw"></div>
+<div id="warn" class="fold"><div><p role="alert">这里无法保存数据，关闭页面后账号会丢失。请保留好原始密钥。</p></div></div>
+<div id="empty" class="fold"><div><span class="hero"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8m-3 3l3 3"/></svg></span><h2>还没有账号</h2><p>在网站的“两步验证”页面复制密钥，再点下面的“添加账号”。</p></div></div>
+<ul id="ul"><li id="addrow"><button class="row"><span class="av plus"><i></i><b><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></b></span><span class="tx"><span class="nm">添加账号</span><span class="sub">粘贴密钥或链接</span></span></button></li></ul>
+<p class="foot">密钥以明文保存在本机，本页面不联网。清除浏览器数据会删除账号，请另外备份密钥。如果验证码总是不对，请打开手机的“自动设置时间”。</p>
+</main>
+<aside id="detail" aria-label="账号详情"><div class="stack">
+<p class="none small">添加账号后，验证码会显示在这里</p>
+<div class="pane"><h2 id="dn" class="sw"></h2><div id="da" class="sw small"></div><div id="dc" class="sw big"></div><div class="meter"><i id="dm"></i></div><div id="ds" class="small"></div><div class="acts"><button class="btn f" id="dcopy"><span class="sw"></span></button><button class="btn" id="dedit">编辑</button></div></div>
+</div></aside>
+</div>
+</div>
+<div id="scrim"></div>
+<form class="sheet" id="add" role="dialog" aria-modal="true" aria-label="添加账号" tabindex="-1" autocomplete="off" novalidate>
+<div class="body"><h2>添加账号</h2>
+<label>密钥或 otpauth 链接<textarea name="key" rows="3" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea></label>
+<div class="msg sw" aria-live="polite"></div>
+<label>名称<input name="nm" maxlength="60"></label>
+<label>账号（选填）<input name="ac" maxlength="80"></label></div>
+<div class="acts"><button type="button" class="btn x">取消</button><button class="btn f">添加</button></div>
+</form>
+<form class="sheet" id="edit" role="dialog" aria-modal="true" aria-label="编辑账号" tabindex="-1" autocomplete="off" novalidate>
+<div class="body"><h2>编辑账号</h2>
+<label>名称<input name="nm" maxlength="60"></label>
+<label>账号（选填）<input name="ac" maxlength="80"></label>
+<div class="msg" aria-live="polite"></div></div>
+<div class="acts"><button type="button" class="btn del">删除</button><button type="button" class="btn x">取消</button><button class="btn f">保存</button></div>
+</form>
+<div id="snack" role="status"><span id="sm" class="sw"></span><button id="sa" class="off"></button></div>
+<div id="say" class="sr" aria-live="polite"></div>
+<script>
+"use strict";
+const P=[];for(let n=2;P.length<80;n++)if(P.every(p=>n%p))P.push(n);
+const iroot=(n,k)=>{let x=1n<<BigInt(Math.ceil(n.toString(2).length/Number(k))),y;for(;;){y=((k-1n)*x+n/x**(k-1n))/k;if(y>=x)return x;x=y}};
+function pad(m,B,L){const d=new Uint8Array(Math.ceil((m.length+1+L)/B)*B);d.set(m);d[m.length]=128;new DataView(d.buffer).setUint32(d.length-4,m.length*8);return d}
+function sha1(m){
+const d=pad(m,64,8),v=new DataView(d.buffer),h=[0x67452301,0xEFCDAB89,0x98BADCFE,0x10325476,0xC3D2E1F0],l=(x,n)=>x<<n|x>>>32-n;
+for(let i=0;i<d.length;i+=64){
+const w=[];let[a,b,c,e,f]=h;
+for(let t=0;t<80;t++){
+w[t]=t<16?v.getInt32(i+t*4):l(w[t-3]^w[t-8]^w[t-14]^w[t-16],1);
+const[g,k]=t<20?[b&c|~b&e,0x5A827999]:t<40?[b^c^e,0x6ED9EBA1]:t<60?[b&c|b&e|c&e,0x8F1BBCDC]:[b^c^e,0xCA62C1D6];
+const u=l(a,5)+g+f+k+w[t]|0;f=e;e=c;c=l(b,30);b=a;a=u}
+[a,b,c,e,f].forEach((x,j)=>h[j]=h[j]+x|0)}
+const o=new DataView(new ArrayBuffer(20));h.forEach((x,j)=>o.setInt32(j*4,x));return new Uint8Array(o.buffer)}
+const cache={};
+function sha2(m,w){
+const W=BigInt(w),M=(1n<<W)-1n,R=w<64?64:80,B=w*2,N=w/8;
+cache[w]??=[8,R].map((c,j)=>P.slice(0,c).map(p=>iroot(BigInt(p)<<W*BigInt(j+2),BigInt(j+2))&M));
+let h=cache[w][0];const K=cache[w][1];
+const[s0,s1,S0,S1]=(w<64?[[7,18,3],[17,19,10],[2,13,22],[6,11,25]]:[[1,8,7],[19,61,6],[28,34,39],[14,18,41]]).map(a=>a.map(BigInt));
+const r=(x,n)=>(x>>n|x<<W-n)&M,d=pad(m,B,w/4);
+for(let i=0;i<d.length;i+=B){
+const x=[];
+for(let t=0;t<R;t++){
+if(t<16){let v=0n;for(let j=0;j<N;j++)v=v<<8n|BigInt(d[i+t*N+j]);x[t]=v}
+else{const p=x[t-15],q=x[t-2];x[t]=x[t-16]+(r(p,s0[0])^r(p,s0[1])^p>>s0[2])+x[t-7]+(r(q,s1[0])^r(q,s1[1])^q>>s1[2])&M}}
+let[a,b,c,e,f,g,k,l]=h;
+for(let t=0;t<R;t++){
+const u=l+(r(f,S1[0])^r(f,S1[1])^r(f,S1[2]))+(f&g^(f^M)&k)+K[t]+x[t],v=(r(a,S0[0])^r(a,S0[1])^r(a,S0[2]))+(a&b^a&c^b&c);
+l=k;k=g;g=f;f=e+u&M;e=c;c=b;b=a;a=u+v&M}
+h=[a,b,c,e,f,g,k,l].map((v,j)=>v+h[j]&M)}
+return Uint8Array.from(h.flatMap(v=>Array.from({length:N},(_,j)=>Number(v>>BigInt(8*(N-1-j))&255n))))}
+const H={SHA1:[sha1,64],SHA256:[m=>sha2(m,32),64],SHA512:[m=>sha2(m,64),128]};
+const has=a=>Object.prototype.hasOwnProperty.call(H,a);
+function b32(s){let n=0,v=0;const o=[];for(const c of s){v=v<<5|"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(c);n+=5;if(n>=8){n-=8;o.push(v>>>n&255);v&=(1<<n)-1}}return Uint8Array.from(o)}
+function totp(key,count,digits,alg){
+const[f,B]=H[alg],k=key.length>B?f(key):key,m=new Uint8Array(8);
+for(let i=7;i>=0;i--){m[i]=count%256;count=Math.floor(count/256)}
+const mix=(x,data)=>{const o=new Uint8Array(B+data.length);o.fill(x,0,B);k.forEach((v,i)=>o[i]^=v);o.set(data,B);return o};
+const h=f(mix(92,f(mix(54,m)))),o=h[h.length-1]&15;
+return String(((h[o]&127)*16777216+(h[o+1]<<16)+(h[o+2]<<8)+h[o+3])%10**digits).padStart(digits,"0")}
+function parse(text){
+let s=text.normalize("NFKC").trim();
+const o={issuer:"",account:"",digits:6,period:30,alg:"SHA1"},no=error=>({error});
+if(!s)return no("");
+if(/otpauth-migration:/i.test(s))return no("暂不支持身份验证器的批量导出链接，请到网站重新获取密钥。");
+const link=s.match(/otpauth:\/\/[\s\S]*/i);
+if(link){
+const m=link[0].replace(/[\r\n]+/g,"").match(/^otpauth:\/\/(\w+)\/([^?]*)\?(.*)$/i);
+if(!m)return no("链接不完整，请复制整条 otpauth:// 链接。");
+if(m[1].toLowerCase()!=="totp")return no("暂不支持按次数计算的 HOTP 链接，只支持按时间更新的 TOTP。");
+const q=new URLSearchParams(m[3]);let t=m[2];try{t=decodeURIComponent(t)}catch{}
+const i=t.indexOf(":");
+o.issuer=(q.get("issuer")||(i>0?t.slice(0,i):"")).trim();
+o.account=t.slice(i+1).trim();
+o.digits=Number(q.get("digits")||6);o.period=Number(q.get("period")||30);
+o.alg=(q.get("algorithm")||"SHA1").toUpperCase().replace(/HMAC|-/g,"");
+s=q.get("secret")||"";
+if(!s)return no("这条链接里没有密钥。")}
+if(![6,7,8].includes(o.digits))return no("只支持 6 到 8 位验证码。");
+if(!Number.isInteger(o.period)||o.period<1||o.period>300)return no("链接里的更新周期无效，应为 1 到 300 秒。");
+if(!has(o.alg))return no("暂不支持这条链接使用的算法。");
+s=s.replace(/[\s\-_\u2010-\u2015\u2212]/g,"").replace(/=+$/,"").toUpperCase();
+const bad=[...new Set(s.replace(/[A-Z2-7]/g,""))].slice(0,4);
+if(bad.length)return no("密钥里有无法识别的字符“"+bad.join(" ")+"”。密钥只含字母 A–Z 和数字 2–7。");
+if(s.length<8)return no("密钥太短，可能没有复制完整。");
+if([1,3,6].includes(s.length%8))return no("密钥长度不对，可能漏掉或多了一位。");
+o.secret=s;return o}
+const $=s=>document.querySelector(s),ul=$("#ul"),add=$("#add"),ed=$("#edit"),rows=new Map();
+const still=!!window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+const STORE="totp-accounts";
+let list=[],canSave=true,sel,editing=false,cur,pushed,back,kb=false,target,timer;
+try{
+const t=localStorage.getItem(STORE);
+if(t)list=JSON.parse(t).filter(a=>a&&has(a.alg)&&typeof a.name==="string"&&!parse(String(a.secret)).error);
+localStorage.setItem(STORE+"-test","1");localStorage.removeItem(STORE+"-test")
+}catch{canSave=false}
+const warn=()=>$("#warn").classList.toggle("on",!canSave);
+function save(){if(!canSave)return;try{localStorage.setItem(STORE,JSON.stringify(list.map(({id,name,account,secret,digits,period,alg})=>({id,name,account,secret,digits,period,alg}))))}catch{canSave=false;warn()}}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch{}};
+const fmt=c=>c.slice(0,c.length>>1)+" "+c.slice(c.length>>1);
+function swap(el,t,cls=""){
+if(el.dataset.v===cls+t)return;
+const first=el.dataset.v===undefined;el.dataset.v=cls+t;
+for(const o of [...el.children]){o.classList.add("out");o.setAttribute("aria-hidden","true");setTimeout(()=>o.remove(),220)}
+const n=document.createElement("span");n.textContent=t;n.className=cls;el.append(n);
+if(!first&&n.animate)n.animate([{opacity:0,transform:still?"none":"translateY(.25em)"},{opacity:1,transform:"none"}],{duration:220,easing:"ease-out"})}
+function update(a){
+const now=Date.now()/1000,c=Math.floor(now/a.period);
+if(a.c!==c){a.k=a.k||b32(a.secret);a.c=c;a.code=totp(a.k,c,a.digits,a.alg);a.next=totp(a.k,c+1,a.digits,a.alg)}
+return a.period-now%a.period}
+function paint(a){
+const li=rows.get(a.id),row=li.firstChild,q=s=>li.querySelector(s),left=update(a);
+row.classList.toggle("urgent",left<=5);row.classList.toggle("ok",!!a.done);row.classList.toggle("sel",a===sel);
+swap(q(".nm"),a.name);q(".av b").textContent=[...a.name][0].toUpperCase();
+swap(q(".code"),fmt(a.code));
+swap(q(".sub"),a.done?"已复制":left<=5?"下一个 "+fmt(a.next):a.account||(a.period===30?"每 30 秒更新":"每 "+a.period+" 秒更新"));
+q(".sec").textContent=Math.ceil(left);
+q(".rg").style.strokeDashoffset=100-left/a.period*100;
+row.setAttribute("aria-label",a.name+" "+a.account+"，验证码 "+[...a.code].join(" ")+(editing?"，轻点编辑":"，轻点复制"))}
+function tick(){
+list.forEach(paint);
+$(".stack").classList.toggle("has",!!sel);
+if(!sel)return;
+const left=update(sel);
+$("#detail").classList.toggle("urgent",left<=5);
+swap($("#dn"),sel.name);swap($("#da"),sel.account||"两步验证");swap($("#dc"),fmt(sel.code));
+$("#dm").style.transform="scaleX("+left/sel.period+")";
+$("#ds").textContent=Math.ceil(left)+" 秒后更新，下一个 "+fmt(sel.next);
+swap($("#dcopy .sw"),sel.done?"已复制":"复制验证码")}
+function grow(li,open){
+if(!li.animate)return Promise.resolve();
+const k=[{height:"0px",opacity:0,marginTop:"0px"},{height:li.offsetHeight+"px",opacity:1}];
+return li.animate(open?k:k.reverse(),{duration:300,easing:"cubic-bezier(.2,0,0,1)",fill:open?"none":"forwards"}).finished}
+function mount(a,anim){
+const li=document.createElement("li");
+li.innerHTML='<button class="row"><span class="av c'+(Math.abs(Math.trunc(a.id))%6||0)+'" aria-hidden="true"><svg class="ring" viewBox="0 0 48 48"><circle class="tr" cx="24" cy="24" r="22"/><circle class="rg" cx="24" cy="24" r="22" pathLength="100"/></svg><i></i><b></b><svg class="chk" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="tx"><span class="nm sw"></span><span class="code sw"></span><span class="sub sw"></span></span><span class="end" aria-hidden="true"><span class="sec"></span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button>';
+const row=li.firstChild;
+row.onclick=()=>editing?openEdit(a):copy(a);
+row.oncontextmenu=e=>{e.preventDefault();buzz(20);openEdit(a)};
+rows.set(a.id,li);
+const next=list.slice(list.indexOf(a)+1).find(x=>rows.has(x.id));
+ul.insertBefore(li,next?rows.get(next.id):$("#addrow"));
+paint(a);
+if(anim)grow(li,true).then(()=>li.scrollIntoView&&li.scrollIntoView({block:"nearest",behavior:still?"auto":"smooth"}))}
+function setEdit(v){
+editing=v;$("#eb").setAttribute("aria-pressed",v);$("#eb").setAttribute("aria-label",v?"完成编辑":"编辑账号");
+ul.classList.toggle("editing",v);
+swap($("#hint"),v?"轻点账号即可改名或删除":list.length?"轻点复制，长按编辑":"两步验证，随手就有")}
+function sync(){
+$("#empty").classList.toggle("on",!list.length);$("#eb").disabled=!list.length;
+if(!list.includes(sel))sel=list[0];
+setEdit(editing&&list.length>0);tick()}
+function hide(){$("#snack").classList.remove("on")}
+function snack(t,label,fn){
+const b=$("#sa");swap($("#sm"),t);
+b.classList.toggle("off",!label);if(label)b.textContent=label;
+b.onclick=()=>{hide();if(fn)fn()};
+$("#snack").classList.add("on");clearTimeout(timer);timer=setTimeout(hide,label?7000:4000)}
+async function copy(a){
+sel=a;update(a);const t=a.code;let ok=true;
+try{await navigator.clipboard.writeText(t)}catch{
+const f=document.activeElement,x=document.createElement("textarea");
+x.value=t;x.readOnly=true;x.style.cssText="position:fixed;top:0;opacity:0";document.body.append(x);x.select();
+try{ok=document.execCommand("copy")}catch{ok=false}
+x.remove();if(kb&&f)f.focus()}
+if(ok){buzz(15);a.done=true;clearTimeout(a.tm);a.tm=setTimeout(()=>{a.done=false;tick()},1600);$("#say").textContent="";$("#say").textContent="已复制 "+a.name+" 的验证码"}
+else{buzz([30,60,30]);snack("无法自动复制，请手动输入 "+fmt(t))}
+tick()}
+function open(s){
+if(cur)return;cur=s;back=document.activeElement;hide();
+s.classList.add("on");$("#scrim").classList.add("on");$("#app").inert=true;
+try{history.pushState(1,"");pushed=true}catch{pushed=false}
+(s===add?add.elements.key:s).focus({preventScroll:true})}
+function shut(){
+if(!cur)return;cur.classList.remove("on");cur=null;$("#scrim").classList.remove("on");$("#app").inert=false;
+if(document.activeElement)document.activeElement.blur();
+if(kb&&back&&back.isConnected)back.focus({preventScroll:true})}
+function close(){if(!cur)return;const p=pushed;pushed=false;shut();if(p)history.back()}
+function preview(){
+const f=add.elements,o=parse(f.key.value);
+f.nm.placeholder=o.issuer||o.account||"例如 GitHub";
+f.ac.placeholder=o.issuer&&o.account||"例如邮箱或用户名";
+const d=o.secret&&list.find(a=>a.secret===o.secret);
+if(d)o.error="这个密钥已经添加过了，名称是“"+d.name+"”。";
+const bad=o.error!==undefined;
+swap(add.querySelector(".msg"),bad?o.error||"空格、短横线和小写字母都没关系。":"密钥有效："+o.digits+" 位，每 "+o.period+" 秒更新",o.error?"bad":"");
+return o}
+add.elements.key.oninput=preview;
+add.onsubmit=e=>{
+e.preventDefault();const f=add.elements,o=preview();
+if(o.error!==undefined){
+if(!o.error)swap(add.querySelector(".msg"),"请先粘贴密钥或链接。","bad");
+buzz([30,60,30]);f.key.focus();return}
+const a={id:Date.now(),name:f.nm.value.trim()||o.issuer||o.account||"账号 "+(list.length+1),account:f.ac.value.trim()||(o.issuer?o.account:""),secret:o.secret,digits:o.digits,period:o.period,alg:o.alg};
+list.push(a);save();sel=a;mount(a,true);sync();close();buzz(25);snack("已添加“"+a.name+"”")};
+function openEdit(a){
+if(cur)return;target=a;ed.elements.nm.value=a.name;ed.elements.ac.value=a.account;
+const m=ed.querySelector(".msg");m.style.color="";
+m.textContent=a.digits+" 位，每 "+a.period+" 秒更新，"+a.alg.replace("SHA","SHA-");
+open(ed)}
+ed.onsubmit=e=>{
+e.preventDefault();if(!cur)return;const n=ed.elements.nm.value.trim();
+if(!n){const m=ed.querySelector(".msg");m.textContent="请给账号起个名称。";m.style.color="var(--err)";buzz([30,60,30]);ed.elements.nm.focus();return}
+ed.querySelector(".msg").style.color="";
+target.name=n;target.account=ed.elements.ac.value.trim();save();tick();close();buzz(15);snack("已保存")};
+ed.querySelector(".del").onclick=()=>{
+if(!cur)return;const a=target,i=list.indexOf(a),li=rows.get(a.id);
+close();list.splice(i,1);rows.delete(a.id);save();li.inert=true;
+grow(li,false).then(()=>li.remove());sync();buzz(35);
+snack("已删除“"+a.name+"”","撤销",()=>{list.splice(Math.min(i,list.length),0,a);save();sel=a;mount(a,true);sync();buzz(15)})};
+$("#addrow .row").onclick=()=>{
+if(cur)return;add.reset();preview();open(add)};
+$("#eb").onclick=()=>{buzz(10);setEdit(!editing);tick()};
+$("#dcopy").onclick=()=>sel&&copy(sel);
+$("#dedit").onclick=()=>sel&&openEdit(sel);
+$("#scrim").onclick=close;
+document.querySelectorAll(".x").forEach(b=>b.onclick=close);
+addEventListener("popstate",()=>{pushed=false;shut()});
+addEventListener("keydown",e=>{kb=true;if(e.key==="Escape")close()});
+addEventListener("pointerdown",e=>{
+kb=false;const b=e.target.closest("button");if(!b||b.disabled||!b.animate)return;
+const r=b.getBoundingClientRect(),s=Math.hypot(r.width,r.height)*2,i=document.createElement("i");
+i.className="rip";i.style.cssText="width:"+s+"px;height:"+s+"px;left:"+(e.clientX-r.left-s/2)+"px;top:"+(e.clientY-r.top-s/2)+"px";
+b.append(i);i.animate([{transform:still?"none":"scale(.1)",opacity:.14},{transform:"none",opacity:0}],500).onfinish=()=>i.remove()});
+$("main").onscroll=()=>$("header").classList.toggle("s",$("main").scrollTop>56);
+document.addEventListener("visibilitychange",tick);
+list.forEach(a=>mount(a));sync();warn();setInterval(tick,200);
+</script>
+</body>
+</html>
