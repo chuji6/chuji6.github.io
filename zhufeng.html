@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#eee7da" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#10131c" media="(prefers-color-scheme:dark)">
+<title>逐封</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%23bf3f2c'/%3E%3Cpath d='M5 8h14v9H5zm0 0 7 5 7-5' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:#eee7da;--glow:#fffaf0;--paper:#fffcf5;--paper2:#f6efe1;--ink:#1c2945;--soft:#5d647a;--line:#1c294518;--red:#bf3f2c;--blue:#30518f;--solid:#27395f;--ease:cubic-bezier(.2,.8,.2,1);--sh:0 1px 1px #4a341414,0 3px 6px -1px #4a34141c,0 14px 28px -10px #4a341436,0 38px 60px -26px #1c29456b;--mail:repeating-linear-gradient(-45deg,var(--red) 0 11px,var(--paper) 0 18px,var(--blue) 0 29px,var(--paper) 0 36px)}
+@media (prefers-color-scheme:dark){:root{--bg:#10131c;--glow:#28314e;--paper:#242b3f;--paper2:#1b2132;--ink:#eef0f8;--soft:#a5adc8;--line:#ffffff1c;--red:#ff8a73;--blue:#98b2f7;--solid:#48639f;--sh:0 1px 1px #0008,0 4px 8px -1px #0007,0 16px 32px -10px #000a,0 40px 70px -26px #000d}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:system-ui,"Noto Sans CJK SC",sans-serif;color:var(--ink);background:radial-gradient(130% 70% at 10% 0,var(--glow),transparent 65%),var(--bg)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.55;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .25 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+h1,h2,.seal{font-family:"Noto Serif CJK SC","Source Han Serif SC","Noto Serif SC",serif}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;position:relative;overflow:hidden;user-select:none}
+button:disabled{cursor:default}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sw{display:inline-grid;justify-items:center}
+.sw>span{grid-area:1/1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.app{position:relative;height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{width:100%;max-width:540px;margin:0 auto;padding:16px 24px 4px}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+h1{font-size:28px;font-weight:900;letter-spacing:.16em}
+#stat{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums;justify-items:end}
+.bar{height:7px;border-radius:7px;background:var(--line);overflow:hidden}
+.bar i{display:block;width:0;height:100%;border-radius:7px;background:var(--mail);transition:width .6s var(--ease)}
+.warn{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s}
+.warn.on{grid-template-rows:1fr}
+.warn p{overflow:hidden;font-size:13px;line-height:1.7;color:var(--red)}
+main{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden auto;padding:14px 20px 4px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr);width:100%;max-width:500px;margin:auto;flex-shrink:0}
+.view{grid-area:1/1;min-width:0;transition:opacity .45s,visibility .45s,transform .45s var(--ease)}
+#empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;opacity:0;visibility:hidden;transform:translateY(16px)}
+.none #work{opacity:0;visibility:hidden}
+.none #empty{opacity:1;visibility:visible;transform:none}
+.emb{width:132px;height:132px;padding:7px;border-radius:50%;background:var(--mail);box-shadow:var(--sh)}
+.emb svg{width:100%;height:100%;padding:28px;border-radius:50%;background:var(--paper);color:var(--red);stroke-width:1.1}
+#empty h2{font-size:26px}
+#ep{color:var(--soft);line-height:1.7}
+#empty .btn{padding:0 34px}
+.stack{isolation:isolate;position:relative;height:clamp(208px,calc(100dvh - 470px),330px);margin-bottom:28px;touch-action:pan-y}
+.card{position:absolute;inset:0;padding:7px;border-radius:28px;background:var(--mail);box-shadow:var(--sh);transform-origin:50% 100%;transition:transform .45s var(--ease)}
+.in{height:100%;display:flex;flex-direction:column;gap:6px;padding:14px 18px 16px;border-radius:22px;background:linear-gradient(165deg,var(--paper),var(--paper2));box-shadow:inset 0 1px #ffffff40,0 0 0 1px var(--line)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;font-size:13px;letter-spacing:.18em;color:var(--soft)}
+.post{display:grid;place-items:center;width:46px;height:52px;background:var(--red);color:var(--paper);border:4px dotted var(--paper);transform:rotate(4deg)}
+.addr{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden auto}
+.addr b{margin:auto 0;font-family:ui-monospace,"Roboto Mono",monospace;line-height:1.35;overflow-wrap:anywhere;user-select:text}
+.addr b span{display:block;margin-top:4px;font-size:max(12px,.68em);font-weight:400;color:var(--soft)}
+.long .top{display:none}
+.seal{position:absolute;left:calc(50% - 40px);top:calc(50% - 44px);display:grid;place-items:center;width:102px;height:102px;border:6px double;border-radius:50%;color:var(--red);background:#fffcf51f;font-size:23px;font-weight:900;letter-spacing:.04em;opacity:0;transform:rotate(-14deg) scale(1.9);pointer-events:none;transition:opacity .3s}
+.hint{position:relative;display:grid;align-content:center;min-height:3em;margin-bottom:8px;text-align:center;font-size:13px;line-height:1.5;color:var(--soft)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 12px;border-radius:20px;font-size:17px;font-weight:600;background-color:var(--paper);box-shadow:inset 0 1px #ffffff30,0 1px 2px #3a2a1030,0 4px 8px -4px #3a2a1030,0 14px 24px -12px #3a2a1066;transition:background-color .35s,color .35s,transform .15s,opacity .35s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45}
+.primary{background-color:var(--solid);background-image:linear-gradient(#ffffff24,#ffffff00);color:#fff}
+#copy{width:100%;min-height:64px;margin-bottom:12px}
+#copy svg{position:absolute;left:24px}
+.row{display:grid;grid-template-columns:1fr 1.5fr;gap:12px}
+#done{color:var(--red)}
+.copied #copy{background-color:var(--paper);color:var(--ink)}
+.copied #done{background-color:#b53724;color:#fff}
+.dock{display:flex;gap:12px;width:100%;max-width:540px;margin:0 auto;padding:10px 20px 16px}
+.dock .btn{flex:1;min-width:0}
+#qn{min-width:4em}
+.sheet{position:fixed;z-index:5;left:0;right:0;bottom:0;max-width:560px;max-height:92%;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding:18px 18px calc(18px + env(safe-area-inset-bottom));border-radius:30px 30px 0 0;background:var(--paper);box-shadow:var(--sh);transform:translateY(110%);visibility:hidden;transition:transform .5s var(--ease),visibility .5s,opacity .35s}
+.sheet.on{transform:none;visibility:visible}
+.sheet:focus{outline:0}
+.ph{display:flex;align-items:center;gap:2px}
+.ph h2{flex:1;min-width:0;font-size:21px}
+.txt{min-height:48px;padding:0 7px;border-radius:14px;white-space:nowrap;color:var(--blue);font-weight:600;transition:opacity .3s}
+.txt:disabled{opacity:.35}
+.ico{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:50%}
+#queue{height:84%}
+ol{position:relative;flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;list-style:none;padding:2px 4px 14px}
+ol:empty::after{content:"队列里还没有邮箱";display:block;padding:40px 0;text-align:center;color:var(--soft);animation:fade .5s}
+@keyframes fade{from{opacity:0}}
+li{display:flex;align-items:center;margin-bottom:10px;border-radius:18px;background:var(--paper2);box-shadow:inset 0 0 0 var(--red),0 1px 2px #3a2a1028,0 8px 14px -9px #3a2a105c;transition:box-shadow .35s}
+li.cur{box-shadow:inset 5px 0 0 var(--red),0 1px 2px #3a2a1028,0 8px 14px -9px #3a2a105c}
+li.gone{position:absolute;left:4px;right:4px;pointer-events:none}
+.pick{flex:1;min-width:0;min-height:54px;padding:12px 4px 12px 18px;border-radius:18px;text-align:left;font:14px/1.5 ui-monospace,"Roboto Mono",monospace;overflow-wrap:anywhere}
+.del{color:var(--soft)}
+#queue>.btn{display:none;flex:none}
+textarea{flex:0 1 220px;min-height:80px;width:100%;resize:none;padding:16px;border:0;border-radius:18px;background:var(--paper2);color:inherit;font:15px/1.8 ui-monospace,"Roboto Mono",monospace;overflow-wrap:anywhere;box-shadow:inset 0 2px 8px #3a2a1024,inset 0 0 0 1px var(--line)}
+#sum{font-size:13px;color:var(--soft);min-height:1.6em;text-align:center}
+#scrim{position:fixed;inset:0;z-index:4;background:#080c18;opacity:0;visibility:hidden;transition:.45s}
+#scrim.on{opacity:.48;visibility:visible}
+#toast{position:fixed;z-index:9;left:14px;right:14px;top:calc(10px + env(safe-area-inset-top));max-width:420px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:56px;padding:4px 8px 4px 20px;border-radius:18px;background:#18213a;color:#fff;font-size:14px;box-shadow:inset 0 1px #ffffff24,0 2px 6px #0004,0 18px 40px -14px #000b;opacity:0;visibility:hidden;transform:translateY(-14px);transition:opacity .35s,visibility .35s,transform .35s var(--ease)}
+#toast.on{opacity:1;visibility:visible;transform:none}
+#msg{justify-items:start}
+#undo{flex:none;min-height:48px;padding:0 16px;border-radius:12px;color:#ffc2a8;font-weight:700;transition:opacity .3s,visibility .3s}
+#toast.plain #undo{opacity:0;visibility:hidden}
+.rip{position:absolute;border-radius:50%;background:currentColor;opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.sheet{transform:none;opacity:0}.sheet.on{opacity:1}#empty,#toast{transform:none}}
+@media (min-width:720px){
+:root{--pw:clamp(300px,40vw,440px)}
+.app{padding-right:calc(var(--pw) + 24px)}
+header{padding-top:32px}
+.dock,#queue .x{display:none}
+.stack{height:clamp(240px,calc(100dvh - 430px),460px)}
+#queue{z-index:1;left:auto;right:24px;top:calc(24px + env(safe-area-inset-top));bottom:calc(24px + env(safe-area-inset-bottom));width:var(--pw);height:auto;max-height:none;margin:0;padding:22px;border-radius:32px;transform:none;visibility:visible;opacity:1;transition:none}
+#queue>.btn{display:flex}
+#imp{top:50%;bottom:auto;padding:24px;border-radius:32px;opacity:0;transform:translateY(-46%) scale(.96)}
+#imp.on{opacity:1;transform:translateY(-50%)}
+#toast{left:auto;right:46px;width:calc(var(--pw) - 44px);top:auto;bottom:calc(116px + env(safe-area-inset-bottom));margin:0;transform:translateY(14px)}
+#toast.on{transform:none}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<header>
+<div class="brand"><h1>逐封</h1><span class="sw" id="stat"></span></div>
+<div class="bar" id="bar" role="progressbar" aria-label="本批进度" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+<div class="warn" id="warn" role="alert"><p>这种打开方式存不住列表。关闭前请先用「复制全部」备份。</p></div>
+</header>
+<main>
+<div class="stage">
+<section class="view" id="work" aria-label="当前邮箱">
+<div class="stack" id="stack"></div>
+<p class="sw hint" id="hint"></p>
+<button class="btn primary" id="copy" data-i="copy"><span class="sw" id="copyL"></span></button>
+<div class="row"><button class="btn" id="skip" data-i="later">稍后</button><button class="btn" id="done" data-i="check">完成并删除</button></div>
+</section>
+<section class="view" id="empty">
+<div class="emb" data-i="mail"></div>
+<h2 class="sw" id="et"></h2>
+<p class="sw" id="ep"></p>
+<button class="btn primary" data-open data-i="plus">导入邮箱</button>
+</section>
+</div>
+</main>
+<nav class="dock"><button class="btn" id="openQ" data-i="list"><span class="sw" id="qn"></span></button><button class="btn" data-open data-i="plus">导入邮箱</button></nav>
+</div>
+<div id="scrim"></div>
+<aside class="sheet" id="queue" tabindex="-1" aria-label="待办队列">
+<div class="ph"><h2>待办队列</h2><button class="txt" id="all">复制全部</button><button class="txt" id="clear">清空</button><button class="ico x" data-i="x" aria-label="关闭"></button></div>
+<ol id="list"></ol>
+<button class="btn" data-open data-i="plus">导入邮箱</button>
+</aside>
+<div class="sheet" id="imp" tabindex="-1" role="dialog" aria-modal="true" aria-label="导入邮箱">
+<div class="ph"><h2>导入邮箱</h2><button class="ico x" data-i="x" aria-label="关闭"></button></div>
+<textarea id="ta" aria-label="邮箱列表，每行一个" placeholder="把邮箱贴在这里，一行一个" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<p class="sw" id="sum" aria-live="polite"></p>
+<div class="row"><button class="btn" id="paste">粘贴</button><button class="btn primary" id="add">加入队列</button></div>
+</div>
+<div id="toast" role="status"><span class="sw" id="msg"></span><button id="undo">撤销</button></div>
+<div class="sr" id="live" aria-live="polite"></div>
+<script>
+const $=i=>document.getElementById(i);
+const app=$('app'),stack=$('stack'),ol=$('list'),q=$('queue'),imp=$('imp'),ta=$('ta'),scrim=$('scrim'),tb=$('toast');
+const E='cubic-bezier(.2,.8,.2,1)',POS=['translateY(0px) scale(1)','translateY(13px) scale(.95)','translateY(26px) scale(.9)'];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const I={copy:'<rect x="9" y="9" width="11" height="11" rx="3"/><path d="M15 5a2 2 0 0 0-2-1H7a3 3 0 0 0-3 3v6a2 2 0 0 0 1 2"/>',later:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',check:'<path d="M4.5 12.5l5 5 10-11"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7.5l8 6 8-6"/>',plus:'<path d="M12 5v14M5 12h14"/>',list:'<path d="M9 7h11M9 12h11M9 17h11M4 7h.01M4 12h.01M4 17h.01"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',trash:'<path d="M5 7h14M9.5 7V5h5v2M7 7l1 12h8l1-12"/>'};
+const ico=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+I[n]+'</svg>';
+document.querySelectorAll('[data-i]').forEach(b=>b.insertAdjacentHTML('afterbegin',ico(b.dataset.i)));
+const buzz=p=>navigator.vibrate&&navigator.vibrate(p);
+let S={q:[],d:0,s:0},readable=true,prev=null,cur=null,busy=false,first=true,opened=null,pushed=false,from=null,timer,drag=null;
+try{const v=localStorage.getItem('zhufeng');if(v)S=JSON.parse(v)}catch{readable=false}
+function save(){try{if(!readable)throw 0;localStorage.setItem('zhufeng',JSON.stringify(S));$('warn').classList.remove('on')}catch{$('warn').classList.add('on')}}
+const snap=()=>prev=JSON.stringify(S);
+const head=()=>[...stack.children].find(c=>c.dataset.d==='0'&&!c.dataset.gone);
+function swap(el,t){const o=el.lastElementChild;if(o&&o.textContent===t)return;const n=document.createElement('span');n.textContent=t;el.append(n);if(!o)return;o.setAttribute('aria-hidden','true');n.animate([{opacity:0,transform:'translateY(.9em)'},{opacity:1,transform:'none'}],350);o.animate([{opacity:1},{opacity:0,transform:'translateY(-.9em)'}],{duration:350,fill:'forwards'}).onfinish=()=>o.remove()}
+function fit(c){const a=c.querySelector('.addr'),b=a.firstChild;let s=Math.min(36,stack.clientWidth/11);c.classList.remove('long');b.style.fontSize=s+'px';while(a.scrollHeight>a.clientHeight){if(s>15)s-=1;else if(!c.classList.contains('long'))c.classList.add('long');else if(s>12)s-=1;else break;b.style.fontSize=s+'px'}}
+function make(x){const c=document.createElement('article'),i=x.e.lastIndexOf('@');c.className='card';c.dataset.id=x.id;c.innerHTML='<div class="in"><div class="top"><span>第 '+Number(x.n)+' 封</span><span class="post">'+ico('mail')+'</span></div><div class="addr"><b></b></div></div><div class="seal" aria-hidden="true">已注册</div>';const d=document.createElement('span');d.textContent=x.e.slice(i);c.querySelector('b').append(x.e.slice(0,i),d);return c}
+function leave(c,dir){const up=c.dataset.d==='0';c.dataset.gone=1;c.inert=true;if(up)c.style.zIndex=4;c.animate([up&&!calm&&(dir==='skip'||dir==='done')?{opacity:0,transform:dir==='skip'?'translate(-75%,3%) rotate(-12deg)':'translate(75%,-8%) rotate(13deg)'}:{opacity:0}],{duration:480,easing:E,fill:'forwards'}).onfinish=()=>c.remove()}
+function cards(dir){const want=S.q.slice(0,3),live=[...stack.children].filter(c=>!c.dataset.gone);
+live.forEach(c=>{const id=c.dataset.id,up=c.dataset.d==='0';if(!want.some(x=>x.id===id)||(dir==='skip'&&up)||((dir==='pick'||dir==='back')&&!up&&id===want[0].id))leave(c,dir)});
+want.forEach((x,i)=>{let c=live.find(c=>c.dataset.id===x.id&&!c.dataset.gone);const fresh=!c;if(fresh){c=make(x);stack.append(c)}c.dataset.d=i;c.style.zIndex=3-i;c.style.transform=POS[i];c.inert=i>0;fit(c);if(fresh&&!first)c.animate([{opacity:0,transform:calm?POS[i]:i?POS[i]+' translateY(12px)':dir==='back'?'translate(70%,-8%) rotate(12deg)':'translateY(-26px) scale(1.02)'},{opacity:1,transform:POS[i]}],{duration:480,easing:E})})}
+function row(x){const l=document.createElement('li');l.dataset.id=x.id;l.innerHTML='<button class="pick"></button><button class="ico del">'+ico('trash')+'</button>';const[a,b]=l.children;a.textContent=x.e;a.setAttribute('aria-label','优先处理 '+x.e);b.setAttribute('aria-label','删除 '+x.e);return l}
+function list(){const rows=[...ol.children].filter(l=>!l.dataset.gone),was=new Map(rows.map(l=>[l.dataset.id,l.offsetTop])),by=new Map(rows.map(l=>[l.dataset.id,l])),ids=new Set(S.q.map(x=>x.id));
+rows.forEach(l=>{if(ids.has(l.dataset.id))return;l.dataset.gone=1;l.style.top=was.get(l.dataset.id)+'px';l.classList.add('gone');l.animate([{opacity:0,transform:calm?'none':'translateX(40px)'}],{duration:320,easing:E,fill:'forwards'}).onfinish=()=>l.remove()});
+const now=S.q.map((x,i)=>{const l=by.get(x.id)||row(x);l.classList.toggle('cur',!i);ol.append(l);return l});
+if(!first)now.forEach(l=>{const a=was.get(l.dataset.id);if(a===undefined)l.animate([{opacity:0},{opacity:1}],400);else if(a!==l.offsetTop)l.animate([{transform:'translateY('+(a-l.offsetTop)+'px)'},{transform:'none'}],{duration:450,easing:E})})}
+function render(dir){const n=S.q.length,all=n+S.d,pct=all?Math.round(S.d/all*100):0,fin=!n&&S.d;
+app.classList.toggle('none',!n);cards(dir);
+swap($('stat'),all?'已办 '+S.d+'，还剩 '+n:'还没有邮箱');$('bar').firstChild.style.width=pct+'%';$('bar').setAttribute('aria-valuenow',pct);
+swap($('et'),fin?'这一批，都办完了':'信箱空空');swap($('ep'),fin?'一共完成 '+S.d+' 个，歇一歇吧。':'贴一批邮箱进来，一封一封慢慢办。');swap($('qn'),'队列 '+n);$('all').disabled=$('clear').disabled=!n;
+const id=n?S.q[0].id:'';if(id!==cur){cur=id;app.classList.remove('copied');swap($('copyL'),'复制地址');swap($('hint'),'右滑完成，左滑稍后，轻点地址复制');$('live').textContent=n?'当前邮箱 '+S.q[0].e:'队列已空'}
+list();first=false}
+function toast(m,u){swap($('msg'),m);tb.classList.toggle('plain',!u);tb.classList.add('on');clearTimeout(timer);timer=setTimeout(()=>tb.classList.remove('on'),u?5000:2600)}
+function done(){const c=head();if(busy||!c)return;busy=true;c.querySelector('.seal').animate([{opacity:1,transform:'rotate(-14deg) scale(1)'}],{duration:240,easing:'cubic-bezier(.6,0,1,.7)',fill:'forwards'});setTimeout(buzz,240,[18,50,28]);setTimeout(()=>{snap();S.q.shift();S.d++;save();render('done');busy=false;toast('盖章完成，邮箱已删除',1)},480)}
+function skip(){if(busy||!S.q.length)return;if(S.q.length<2){swap($('hint'),'只剩这一封了');head().animate([{translate:'0'},{translate:'-14px'},{translate:'10px'},{translate:'0'}],360);buzz([30,40,30]);return}snap();S.q.push(S.q.shift());save();buzz(10);render('skip');toast('已放到队尾',1)}
+async function put(t){try{await navigator.clipboard.writeText(t);return true}catch{const a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}}
+async function copy(){if(busy||!S.q.length)return;if(await put(S.q[0].e)){app.classList.add('copied');swap($('copyL'),'已复制，再点一次');swap($('hint'),'去注册吧，回来点「完成」');$('live').textContent='已复制';buzz(16)}else{swap($('hint'),'没能复制，请长按地址手动复制');buzz([30,40,30])}}
+function show(s){if(opened===s)return;from=document.activeElement;opened=s;s.classList.add('on');scrim.classList.add('on');app.inert=true;q.inert=s===imp;if(!pushed)try{history.pushState(1,'');pushed=true}catch{}setTimeout(()=>s.focus({preventScroll:true}),60)}
+function hide(){if(!opened)return;document.activeElement.blur();opened.classList.remove('on');opened=null;pushed=false;scrim.classList.remove('on');app.inert=q.inert=false;from?.focus({preventScroll:true})}
+function shut(){if(pushed){pushed=false;history.back()}else hide()}
+function parse(){const seen=new Set(S.q.map(x=>x.e.toLowerCase())),ok=[],bad=[];let dup=0;for(const raw of ta.value.split('\n')){const l=raw.replace(/^[\s<"'，,;；]+|[\s>"'，,;；]+$/g,'');if(!l)continue;if(!/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(l))bad.push(l);else if(seen.has(l.toLowerCase()))dup++;else{seen.add(l.toLowerCase());ok.push(l)}}return{ok,bad,dup}}
+function count(){const r=parse();$('add').disabled=!r.ok.length;swap($('sum'),ta.value.trim()?'可加入 '+r.ok.length+' 个，重复 '+r.dup+' 个，认不出 '+r.bad.length+' 行':'重复的邮箱会自动跳过')}
+ta.oninput=count;
+$('add').onclick=()=>{const r=parse();if(busy||!r.ok.length)return;snap();if(!S.q.length)S.d=S.s=0;const k=Date.now().toString(36);r.ok.forEach(e=>{S.s++;S.q.push({id:k+'-'+S.s,n:S.s,e})});save();ta.value=r.bad.join('\n');count();render('in');buzz([12,40,12,40,24]);toast('已加入 '+r.ok.length+' 个邮箱',1);if(r.bad.length)swap($('sum'),'剩下这几行认不出，改好再加入');else shut()};
+$('paste').onclick=async()=>{try{const t=await navigator.clipboard.readText();ta.value=(ta.value.trim()?ta.value.trimEnd()+'\n':'')+t;count()}catch{ta.focus();swap($('sum'),'请长按输入框来粘贴')}};
+$('undo').onclick=()=>{if(busy||!prev)return;S=JSON.parse(prev);prev=null;save();buzz([8,40,8]);render('back');toast('已撤销')};
+$('all').onclick=async()=>{const n=S.q.length;toast(await put(S.q.map(x=>x.e).join('\n'))?'已复制 '+n+' 个地址':'没能复制')};
+$('clear').onclick=()=>{if(busy||!S.q.length)return;snap();S.q=[];S.d=0;save();buzz([20,40,20]);render('clear');toast('队列已清空',1)};
+ol.onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;const id=b.closest('li').dataset.id,i=S.q.findIndex(x=>x.id===id);if(i<0)return;if(b.classList.contains('del')){snap();S.q.splice(i,1);save();buzz(12);render('done');toast('已删除 1 个邮箱',1)}else{if(i){S.q.unshift(...S.q.splice(i,1));save();buzz(8);render('pick')}if(opened)shut()}};
+$('copy').onclick=copy;$('done').onclick=done;$('skip').onclick=skip;$('openQ').onclick=()=>show(q);scrim.onclick=shut;
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>show(imp));
+document.querySelectorAll('.x').forEach(b=>b.onclick=shut);
+onpopstate=hide;
+onkeydown=e=>{if(e.key==='Escape')shut()};
+stack.onpointerdown=e=>{const c=head();if(!busy&&c&&c.contains(e.target))drag={c,t:e.target,x:e.clientX,y:e.clientY,d:0,on:false}};
+stack.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x;if(!drag.on){if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(e.clientY-drag.y))return;drag.on=true;stack.setPointerCapture(e.pointerId);drag.c.style.transition='none'}drag.d=dx;drag.c.style.transform='translateX('+dx+'px) rotate('+dx/24+'deg)';const s=drag.c.querySelector('.seal'),p=Math.max(0,Math.min(dx/120,1));s.style.transition='none';s.style.opacity=p*.85;s.style.transform='rotate(-14deg) scale('+(1.9-p*.9)+')'};
+stack.onpointerup=stack.onpointercancel=e=>{if(!drag)return;const{c,t,d,on}=drag,up=e.type==='pointerup';drag=null;if(!on){if(up&&t.closest('.addr'))copy();return}const s=c.querySelector('.seal');c.style.transition=s.style.transition='';if(up&&d>100){done();return}s.style.opacity=0;if(up&&d<-100&&S.q.length>1){skip();return}c.style.transform=POS[0];if(up&&d<-100)skip()};
+addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const r=b.getBoundingClientRect(),z=Math.max(r.width,r.height)*2,s=document.createElement('i');s.className='rip';s.style.cssText='width:'+z+'px;height:'+z+'px;left:'+(e.clientX-r.left-z/2)+'px;top:'+(e.clientY-r.top-z/2)+'px';b.append(s);s.animate([{transform:'scale(0)',opacity:.2},{transform:'scale(1)',opacity:0}],600).onfinish=()=>s.remove()});
+onresize=()=>stack.querySelectorAll('.card').forEach(fit);
+matchMedia('(min-width:720px)').onchange=shut;
+document.onvisibilitychange=()=>{if(!document.hidden&&app.classList.contains('copied')){swap($('hint'),'注册好了吗？点「完成」换下一封');$('done').animate([{transform:'none'},{transform:'scale(1.05)'},{transform:'none'}],{duration:600,delay:250,iterations:2})}};
+count();render();save();
+navigator.storage?.persist?.().catch(()=>{});
+</script>
+</body>
+</html>
