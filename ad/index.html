@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN" data-s="idle">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#e9edf6" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#0d1020" media="(prefers-color-scheme:dark)">
+<title>到点了</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='%234051e8' stroke-width='6' stroke-dasharray='3 3.28'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#e9edf6;--ink:#151a33;--dim:#545b7c;--face:#fff;--face2:#e6eaf5;--a:#4051e8;--sh:45,56,112;--hi:#fff;--s:0 1px 2px rgba(var(--sh),.1),0 4px 10px rgba(var(--sh),.1),0 16px 30px -8px rgba(var(--sh),.26),inset 0 1px 0 var(--hi)}
+html[data-s=end]{--a:#c95a00}
+html[data-s=done]{--a:#067a50}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1020;--ink:#f1f3ff;--dim:#a9afce;--face:#292f50;--face2:#181c33;--a:#8f9bff;--sh:0,0,0;--hi:rgba(255,255,255,.1)}html[data-s=end]{--a:#ffab52}html[data-s=done]{--a:#45d99c}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{height:100%;overflow:hidden;background:var(--bg);transition:background-color .5s}
+body{position:fixed;top:0;right:0;bottom:0;left:0;color:var(--ink);font-family:system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation;overscroll-behavior:none;display:grid;grid-template:"h" auto "d" minmax(0,1fr) "f" auto/minmax(0,1fr);gap:8px;padding:12px 16px 18px;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+body:before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;background-color:var(--a);opacity:.2;-webkit-mask-image:radial-gradient(90% 62% at 50% 45%,#000,transparent);mask-image:radial-gradient(90% 62% at 50% 45%,#000,transparent);transition:background-color .9s,opacity .9s}
+[data-s=end] body:before,[data-s=done] body:before{opacity:.42}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+header{grid-area:h;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:19px;letter-spacing:.2em;white-space:nowrap}
+#snd{width:48px;height:48px;border-radius:18px 18px 6px 18px;background:var(--face);box-shadow:var(--s);display:grid;place-items:center}
+#snd svg{width:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#snd path{transition:opacity .3s}
+#snd .x,#snd[aria-pressed=false] .w{opacity:0}
+#snd[aria-pressed=false] .x{opacity:1}
+main{grid-area:d;min-width:0;min-height:0;container-type:size;display:grid;place-items:center}
+#dial{position:relative;width:52vmin;height:52vmin;width:min(100cqw,100cqh,540px);height:min(100cqw,100cqh,540px);border-radius:50%}
+#dial i{position:absolute;border-radius:50%;top:17%;right:17%;bottom:17%;left:17%}
+#dial .plate{top:2%;right:2%;bottom:2%;left:2%;background:var(--face2);box-shadow:var(--s),0 34px 60px -22px rgba(var(--sh),.4);transition:background-color .5s}
+#dial .glow{background:var(--a);opacity:.34;filter:blur(20px);transform:translateY(9%);transition:background-color .9s}
+#dial .disc{background:var(--face);box-shadow:inset 0 -10px 24px rgba(var(--sh),.07),var(--s),0 28px 44px -14px rgba(var(--sh),.34);transition:transform .25s,background-color .5s}
+#dial:active .disc{transform:scale(.96)}
+.halo{opacity:0;transition:opacity .5s}
+.halo:after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;border:2px solid var(--a);animation:rip 1s ease-out infinite}
+[data-s=end] .halo,[data-s=done] .halo{opacity:1}
+svg.face{position:absolute;top:0;left:0;width:100%;height:100%}
+line{stroke:var(--a);stroke-linecap:round;transition:stroke .9s,opacity .6s}
+[data-s=run] line,[data-s=end] line{transition:stroke .9s}
+.face text{fill:var(--ink);text-anchor:middle;dominant-baseline:central;font-variant-numeric:tabular-nums;transition:fill .6s}
+#num{font-size:66px;font-weight:200;letter-spacing:-.02em}
+#cap{font-size:13px;letter-spacing:.12em}
+#cap text{fill:var(--dim)}
+[data-s=done] #num text{fill:var(--a);font-weight:600}
+footer{grid-area:f;display:grid;justify-items:center;align-content:center;gap:12px;min-width:0;text-align:center}
+#hint{display:grid;font-size:14px;line-height:1.6;color:var(--dim);min-height:3.2em;align-items:center}
+#hint span{grid-area:1/1}
+.ctl{display:grid;width:100%;max-width:320px}
+.ctl>*{grid-area:1/1;transition:opacity .35s,visibility .35s}
+#chips{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;padding:4px;border-radius:99px;background:var(--face2);box-shadow:inset 0 2px 5px rgba(var(--sh),.14)}
+#chips i{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:99px;background:var(--face);box-shadow:var(--s);transform:translateX(calc(var(--i,0)*100%))}
+.ready #chips i{transition:transform .4s cubic-bezier(.3,1.35,.5,1)}
+#chips button{position:relative;height:48px;border-radius:99px;font-size:15px;white-space:nowrap}
+#chips [aria-pressed=true]{font-weight:700}
+#stop{height:56px;border-radius:99px;background:var(--face);box-shadow:var(--s);font-weight:700;letter-spacing:.4em;text-indent:.4em;opacity:0;visibility:hidden;pointer-events:none}
+[data-s=run] #stop,[data-s=end] #stop{opacity:1;visibility:visible;pointer-events:auto}
+[data-s=run] #chips,[data-s=end] #chips{opacity:0;visibility:hidden;pointer-events:none}
+[data-s=run] #chips button,[data-s=end] #chips button{pointer-events:none}
+.sw>.in{animation:fi .3s both}
+.sw>.out{animation:fo .3s both}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@keyframes fi{from{opacity:0}}
+@keyframes fo{to{opacity:0}}
+@keyframes rip{from{opacity:.7}to{opacity:0;transform:scale(1.5)}}
+@media(orientation:landscape) and (max-height:560px){body{grid-template:"d h" auto "d f" minmax(0,1fr)/minmax(0,1fr) min(15rem,44%);column-gap:16px}}
+@media(orientation:portrait) and (max-height:359px),(max-height:249px),(max-width:259px){header,footer{display:none}body{grid-template:"d" minmax(0,1fr)/minmax(0,1fr);padding:6px}}
+@media(min-width:600px) and (min-height:600px){h1{font-size:24px}#hint{font-size:17px}.ctl{max-width:420px}#chips button{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.halo:after{animation:none}#dial .disc,.ready #chips i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>到点了</h1>
+<button id="snd" aria-label="提示音" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.500-4H4z"/><path class="w" d="M15.5 9a4 4 0 010 6M18 6.500a8 8 0 010 11"/><path class="x" d="M16 9.500l5 5m0-5l-5 5"/></svg></button>
+</header>
+<main>
+<button id="dial" aria-label="开始 15 秒倒计时"><i class="glow"></i><i class="plate"></i><i class="halo"></i><i class="disc"></i><svg class="face" viewBox="0 0 200 200" aria-hidden="true"><g id="ticks" class="sw"></g><g id="num" class="sw"><text x="100" y="97">15</text></g><g id="cap" class="sw"><text x="100" y="137">轻点开始</text></g></svg></button>
+</main>
+<footer>
+<p id="hint" class="sw"><span></span></p>
+<div class="ctl">
+<div id="chips" role="group" aria-label="倒计时时长"><i></i><button data-d="15">15 秒</button><button data-d="30">30 秒</button><button data-d="60">60 秒</button></div>
+<button id="stop">停止</button>
+</div>
+</footer>
+<p id="live" class="sr" aria-live="assertive"></p>
+<script>
+const $=i=>document.getElementById(i),root=document.documentElement,NS='http://www.w3.org/2000/svg';
+const dial=$('dial'),chips=$('chips'),snd=$('snd');
+const store=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){return null}};
+let dur=[15,30,60].includes(+store('d'))?+store('d'):15,sound=store('s')!=='0';
+let state='idle',end=0,last=0,tap=0,raf=0,timer=0,ac=null,nodes=[],lock=null;
+const canBuzz='vibrate' in navigator,AC=window.AudioContext||window.webkitAudioContext;
+const buzz=p=>{try{canBuzz&&!document.hidden&&navigator.vibrate(p)}catch(e){}};
+const running=()=>state==='run'||state==='end';
+const say=t=>{$('live').textContent=t};
+const label=t=>dial.setAttribute('aria-label',t);
+function swap(box,node){while(box.children.length>1)box.firstElementChild.remove();const old=box.lastElementChild;if(old){old.setAttribute('class','out');old.setAttribute('aria-hidden','true');node.setAttribute('class','in')}box.append(node)}
+function text(id,t,size){const box=$(id);if(box.lastElementChild.textContent===t)return;const n=box.lastElementChild.cloneNode();n.textContent=t;n.style.fontSize=size||'';swap(box,n)}
+function draw(){const g=document.createElementNS(NS,'g');for(let i=0;i<dur;i++){const l=document.createElementNS(NS,'line');const a={x1:100,x2:100,y1:13,y2:26,transform:`rotate(${i*360/dur} 100 100)`,'stroke-width':dur>30?3:dur>15?5:9};for(const k in a)l.setAttribute(k,a[k]);g.append(l)}swap($('ticks'),g)}
+function paint(rem){const l=$('ticks').lastElementChild.children;for(let i=0;i<dur;i++)l[i].style.opacity=.14+.86*Math.min(1,Math.max(0,rem-i))}
+function audio(){if(!sound||!AC)return null;try{ac=ac||new AC();if(ac.state!=='running')ac.resume().catch(()=>{});return ac}catch(e){return null}}
+function tone(f,at,len,vol,flat){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.frequency.value=f;if(flat)g.gain.value=vol;else{g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+len)}o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+len);nodes.push(o)}
+function hush(){nodes.forEach(o=>{try{o.stop()}catch(e){}});nodes=[]}
+function plan(left){hush();if(!audio())return;tone(30,0,left,.003,true);[3,2,1].forEach(k=>left>=k&&tone(880,left-k,.15,.5));[0,.8].forEach(r=>[784,1047,1568].forEach((f,i)=>tone(f,left+r+i*.14,.45,.8)))}
+async function awake(on){try{if(on&&!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request('screen');lock.onrelease=()=>lock=null}else if(!on&&lock){const l=lock;lock=null;await l.release()}}catch(e){}}
+function tip(){if(!canBuzz||!AC)return !AC&&!canBuzz?'无法响铃和震动，请看屏幕':!AC?'无法响铃，只能震动提醒':sound?'无法震动，靠声音提醒你':'请打开提示音，否则没有提醒';return sound?'轻点任意位置，马上开始':'提示音已关，只用震动提醒'}
+function set(s){state=s;root.setAttribute('data-s',s)}
+function idle(){set('idle');paint(dur);text('num',''+dur);text('cap','轻点开始');text('hint',tip());label(`开始 ${dur} 秒倒计时`);document.title='到点了'}
+function start(){end=Date.now()+dur*1000;last=dur;set('run');paint(dur);text('num',''+dur);text('cap','剩余秒数');text('hint','最后 3 秒会提醒你');label('正在倒计时，连点两下重新计时');say(`开始，${dur} 秒`);buzz(40);plan(dur);if(audio())tone(660,0,.09,.4);awake(true);clearInterval(timer);timer=setInterval(tick,100);cancelAnimationFrame(raf);loop()}
+function loop(){tick();if(running())raf=requestAnimationFrame(loop)}
+function over(){const s=Math.floor((Date.now()-end)/1000);return s<1?'可以了':s<600?`已过 ${s} 秒`:'早就到了'}
+function tick(){if(state==='done')return text('cap',over());if(!running())return;const rem=(end-Date.now())/1000;if(rem<=0)return finish(-rem);paint(rem);const n=Math.ceil(rem);if(n!==last){last=n;text('num',''+n);document.title=`剩 ${n} 秒`;if(n<=3){if(state!=='end')say(`还剩 ${n} 秒`);set('end');buzz(90)}}}
+function finish(late){set('done');paint(dur);if(late>1.5)hush();else buzz([450,120,450,120,800]);text('num','时间到','36px');text('cap',over());text('hint','轻点任意位置，再计一次');label(`时间到，轻点再计 ${dur} 秒`);say('时间到');document.title='时间到！';awake(false)}
+document.addEventListener('click',e=>{if(e.target.closest('#chips,#snd,#stop'))return;const now=Date.now();if(running()){if(now-tap<450){tap=0;start()}else{tap=now;buzz(15);text('cap','再点重新计时');setTimeout(()=>{if(running())text('cap','剩余秒数')},1500)}}else if(state==='idle'||now-end>700)start()});
+$('stop').onclick=()=>{clearInterval(timer);cancelAnimationFrame(raf);hush();buzz(20);awake(false);idle();say('已停止')};
+function pick(){chips.querySelectorAll('button').forEach((b,i)=>{const on=+b.dataset.d===dur;b.setAttribute('aria-pressed',on);if(on)chips.style.setProperty('--i',i)})}
+chips.onclick=e=>{const b=e.target.closest('button');if(!b||running())return;buzz(12);if(+b.dataset.d===dur&&state==='idle')return;dur=+b.dataset.d;store('d',dur);clearInterval(timer);hush();pick();draw();idle()};
+snd.onclick=()=>{sound=!sound;store('s',sound?1:0);snd.setAttribute('aria-pressed',sound);buzz(12);if(running()){sound?plan((end-Date.now())/1000):hush()}else{hush();if(audio())tone(880,0,.15,.5);if(state==='idle')text('hint',tip())}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;tick();if(running()){plan((end-Date.now())/1000);awake(true);cancelAnimationFrame(raf);loop()}});
+snd.setAttribute('aria-pressed',sound);pick();draw();$('num').lastElementChild.textContent=dur;$('hint').lastElementChild.textContent=tip();idle();
+requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add('ready')));
+</script>
+</body>
+</html>
