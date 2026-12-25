@@ -41,34 +41,56 @@ svg.face{position:absolute;top:0;left:0;width:100%;height:100%}
 line{stroke:var(--a);stroke-linecap:round;transition:stroke .9s,opacity .6s}
 [data-s=run] line,[data-s=end] line{transition:stroke .9s}
 .face text{fill:var(--ink);text-anchor:middle;dominant-baseline:central;font-variant-numeric:tabular-nums;transition:fill .6s}
-#num{font-size:66px;font-weight:200;letter-spacing:-.02em}
+#num{font-size:62px;font-weight:200;letter-spacing:-.02em}
 #cap{font-size:13px;letter-spacing:.12em}
 #cap text{fill:var(--dim)}
 [data-s=done] #num text{fill:var(--a);font-weight:600}
 footer{grid-area:f;display:grid;justify-items:center;align-content:center;gap:12px;min-width:0;text-align:center}
-#hint{display:grid;font-size:14px;line-height:1.6;color:var(--dim);min-height:3.2em;align-items:center}
+#hint{display:grid;word-break:keep-all;font-size:14px;line-height:1.6;color:var(--dim);min-height:3.2em;align-items:center}
 #hint span{grid-area:1/1}
 .ctl{display:grid;width:100%;max-width:320px}
 .ctl>*{grid-area:1/1;transition:opacity .35s,visibility .35s}
-#chips{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;padding:4px;border-radius:99px;background:var(--face2);box-shadow:inset 0 2px 5px rgba(var(--sh),.14)}
-#chips i{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:99px;background:var(--face);box-shadow:var(--s);transform:translateX(calc(var(--i,0)*100%))}
+#chips{position:relative;display:grid;grid-template-columns:repeat(4,1fr);padding:4px;border-radius:99px;background:var(--face2);box-shadow:inset 0 2px 5px rgba(var(--sh),.14)}
+#chips i{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:99px;background:var(--face);box-shadow:var(--s);transform:translateX(calc(var(--i,0)*100%))}
 .ready #chips i{transition:transform .4s cubic-bezier(.3,1.35,.5,1)}
 #chips button{position:relative;height:48px;border-radius:99px;font-size:15px;white-space:nowrap}
 #chips [aria-pressed=true]{font-weight:700}
-#stop{height:56px;border-radius:99px;background:var(--face);box-shadow:var(--s);font-weight:700;letter-spacing:.4em;text-indent:.4em;opacity:0;visibility:hidden;pointer-events:none}
+#stop{align-self:center;height:56px;border-radius:99px;background:var(--face);box-shadow:var(--s);font-weight:700;letter-spacing:.4em;text-indent:.4em;opacity:0;visibility:hidden;pointer-events:none}
 [data-s=run] #stop,[data-s=end] #stop{opacity:1;visibility:visible;pointer-events:auto}
 [data-s=run] #chips,[data-s=end] #chips{opacity:0;visibility:hidden;pointer-events:none}
 [data-s=run] #chips button,[data-s=end] #chips button{pointer-events:none}
 .sw>.in{animation:fi .3s both}
 .sw>.out{animation:fo .3s both}
+.sw>span{grid-area:1/1}
+#cl{display:grid;justify-items:center}
+#pad{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2;display:flex;justify-content:center;align-items:center;padding:14px 16px;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:var(--bg);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility .3s}
+#pad.on{opacity:1;visibility:visible;pointer-events:auto}
+.sheet{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr);gap:12px;width:100%;max-width:340px;height:100%;max-height:460px;transform:translateY(28px);transition:transform .45s cubic-bezier(.3,1.3,.5,1)}
+.on .sheet{transform:none}
+.top{display:grid;justify-items:center;align-content:center;min-width:0;text-align:center}
+#no{justify-self:start;min-height:44px;padding:0 18px;border-radius:99px;background:var(--face);box-shadow:var(--s);font-size:15px}
+#val{display:flex;align-items:baseline;gap:8px;font-size:56px;line-height:1.2;font-variant-numeric:tabular-nums}
+#v{display:grid;justify-items:end;font-weight:200;transition:color .3s}
+#val.dim #v{color:var(--dim)}
+#val small,.tip{font-size:14px;color:var(--dim)}
+.keys{display:grid;grid-template:repeat(4,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:10px;min-height:0}
+.keys button{min-height:0;border-radius:20px 20px 8px 20px;background:var(--face);box-shadow:var(--s);font-size:24px;transition:transform .15s,opacity .3s}
+.keys button:active{transform:scale(.93)}
+.keys [data-k]{font-size:16px;background:var(--face2)}
+#ok{font-size:17px;font-weight:700;background:var(--a);color:var(--bg)}
+#ok[aria-disabled=true]{opacity:.35}
+@media(orientation:landscape) and (max-height:499px){.sheet{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1.5fr);max-width:600px}}
+@media(max-height:359px){#val{font-size:38px}.keys{gap:7px}.keys button{font-size:19px;border-radius:12px}}
+@media(orientation:landscape) and (max-height:560px) and (max-width:499px){#chips{grid-template-columns:1fr 1fr;border-radius:28px}#chips i{bottom:auto;width:calc((100% - 8px)/2);height:calc((100% - 8px)/2);transform:translate(calc(var(--c,0)*100%),calc(var(--r,0)*100%))}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @keyframes fi{from{opacity:0}}
 @keyframes fo{to{opacity:0}}
 @keyframes rip{from{opacity:.7}to{opacity:0;transform:scale(1.5)}}
 @media(orientation:landscape) and (max-height:560px){body{grid-template:"d h" auto "d f" minmax(0,1fr)/minmax(0,1fr) min(15rem,44%);column-gap:16px}}
 @media(orientation:portrait) and (max-height:359px),(max-height:249px),(max-width:259px){header,footer{display:none}body{grid-template:"d" minmax(0,1fr)/minmax(0,1fr);padding:6px}}
-@media(min-width:600px) and (min-height:600px){h1{font-size:24px}#hint{font-size:17px}.ctl{max-width:420px}#chips button{font-size:17px}}
-@media(prefers-reduced-motion:reduce){.halo:after{animation:none}#dial .disc,.ready #chips i{transition:none}}
+@media(min-width:600px) and (min-height:600px){h1{font-size:24px}#hint{font-size:17px}.ctl{max-width:420px}#chips button{font-size:17px}.sheet{max-width:420px;max-height:600px}.keys button{font-size:30px}.keys [data-k],#ok{font-size:20px}}
+@media(orientation:landscape) and (max-width:399px){.tip{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.halo:after{animation:none}#dial .disc,.ready #chips i,.sheet{transition:none}}
 </style>
 </head>
 <body>
@@ -82,16 +104,23 @@ footer{grid-area:f;display:grid;justify-items:center;align-content:center;gap:12
 <footer>
 <p id="hint" class="sw"><span></span></p>
 <div class="ctl">
-<div id="chips" role="group" aria-label="倒计时时长"><i></i><button data-d="15">15 秒</button><button data-d="30">30 秒</button><button data-d="60">60 秒</button></div>
+<div id="chips" role="group" aria-label="倒计时时长"><i></i><button data-d="15">15 秒</button><button data-d="30">30 秒</button><button data-d="60">60 秒</button><button id="cus" aria-haspopup="dialog"><span id="cl" class="sw"><span>自定义</span></span></button></div>
 <button id="stop">停止</button>
 </div>
 </footer>
 <p id="live" class="sr" aria-live="assertive"></p>
+<div id="pad" role="dialog" aria-modal="true" aria-label="自定义秒数">
+<div class="sheet">
+<div class="top"><button id="no">取消</button><p id="val"><span id="v" class="sw" aria-live="polite"><span>15</span></span><small>秒</small></p><p class="tip">可输入 1 到 999 秒</p></div>
+<div class="keys"><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button><button data-k="del">删除</button><button>0</button><button id="ok">确定</button></div>
+</div>
+</div>
 <script>
 const $=i=>document.getElementById(i),root=document.documentElement,NS='http://www.w3.org/2000/svg';
 const dial=$('dial'),chips=$('chips'),snd=$('snd');
 const store=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){return null}};
-let dur=[15,30,60].includes(+store('d'))?+store('d'):15,sound=store('s')!=='0';
+const valid=v=>Number.isInteger(v)&&v>0&&v<1000,saved=k=>valid(+store(k))?+store(k):0;
+let dur=saved('d')||15,custom=saved('c'),sound=store('s')!=='0',ready=false,buf='',fresh=true,shutAt=0;
 let state='idle',end=0,last=0,tap=0,raf=0,timer=0,ac=null,nodes=[],lock=null;
 const canBuzz='vibrate' in navigator,AC=window.AudioContext||window.webkitAudioContext;
 const buzz=p=>{try{canBuzz&&!document.hidden&&navigator.vibrate(p)}catch(e){}};
@@ -99,9 +128,9 @@ const running=()=>state==='run'||state==='end';
 const say=t=>{$('live').textContent=t};
 const label=t=>dial.setAttribute('aria-label',t);
 function swap(box,node){while(box.children.length>1)box.firstElementChild.remove();const old=box.lastElementChild;if(old){old.setAttribute('class','out');old.setAttribute('aria-hidden','true');node.setAttribute('class','in')}box.append(node)}
-function text(id,t,size){const box=$(id);if(box.lastElementChild.textContent===t)return;const n=box.lastElementChild.cloneNode();n.textContent=t;n.style.fontSize=size||'';swap(box,n)}
-function draw(){const g=document.createElementNS(NS,'g');for(let i=0;i<dur;i++){const l=document.createElementNS(NS,'line');const a={x1:100,x2:100,y1:13,y2:26,transform:`rotate(${i*360/dur} 100 100)`,'stroke-width':dur>30?3:dur>15?5:9};for(const k in a)l.setAttribute(k,a[k]);g.append(l)}swap($('ticks'),g)}
-function paint(rem){const l=$('ticks').lastElementChild.children;for(let i=0;i<dur;i++)l[i].style.opacity=.14+.86*Math.min(1,Math.max(0,rem-i))}
+function text(id,t,size){const box=$(id);const cur=box.lastElementChild;if(cur.textContent===t)return;if(!ready){cur.textContent=t;return}const n=box.lastElementChild.cloneNode();n.textContent=t;n.style.fontSize=size||'';swap(box,n)}
+function draw(){const g=document.createElementNS(NS,'g'),N=Math.min(dur,60);for(let i=0;i<N;i++){const l=document.createElementNS(NS,'line');const a={x1:100,x2:100,y1:13,y2:26,transform:`rotate(${i*360/N} 100 100)`,'stroke-width':N>30?3:N>15?5:9};for(const k in a)l.setAttribute(k,a[k]);g.append(l)}swap($('ticks'),g)}
+function paint(rem){const l=$('ticks').lastElementChild.children,lit=rem*l.length/dur;for(let i=0;i<l.length;i++)l[i].style.opacity=.14+.86*Math.min(1,Math.max(0,lit-i))}
 function audio(){if(!sound||!AC)return null;try{ac=ac||new AC();if(ac.state!=='running')ac.resume().catch(()=>{});return ac}catch(e){return null}}
 function tone(f,at,len,vol,flat){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.frequency.value=f;if(flat)g.gain.value=vol;else{g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+len)}o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+len);nodes.push(o)}
 function hush(){nodes.forEach(o=>{try{o.stop()}catch(e){}});nodes=[]}
@@ -115,14 +144,23 @@ function loop(){tick();if(running())raf=requestAnimationFrame(loop)}
 function over(){const s=Math.floor((Date.now()-end)/1000);return s<1?'可以了':s<600?`已过 ${s} 秒`:'早就到了'}
 function tick(){if(state==='done')return text('cap',over());if(!running())return;const rem=(end-Date.now())/1000;if(rem<=0)return finish(-rem);paint(rem);const n=Math.ceil(rem);if(n!==last){last=n;text('num',''+n);document.title=`剩 ${n} 秒`;if(n<=3){if(state!=='end')say(`还剩 ${n} 秒`);set('end');buzz(90)}}}
 function finish(late){set('done');paint(dur);if(late>1.5)hush();else buzz([450,120,450,120,800]);text('num','时间到','36px');text('cap',over());text('hint','轻点任意位置，再计一次');label(`时间到，轻点再计 ${dur} 秒`);say('时间到');document.title='时间到！';awake(false)}
-document.addEventListener('click',e=>{if(e.target.closest('#chips,#snd,#stop'))return;const now=Date.now();if(running()){if(now-tap<450){tap=0;start()}else{tap=now;buzz(15);text('cap','再点重新计时');setTimeout(()=>{if(running())text('cap','剩余秒数')},1500)}}else if(state==='idle'||now-end>700)start()});
+document.addEventListener('click',e=>{if(e.target.closest('#chips,#snd,#stop,#pad')||Date.now()-shutAt<400)return;const now=Date.now();if(running()){if(now-tap<450){tap=0;start()}else{tap=now;buzz(15);text('cap','再点重新计时');setTimeout(()=>{if(running())text('cap','剩余秒数')},1500)}}else if(state==='idle'||now-end>700)start()});
 $('stop').onclick=()=>{clearInterval(timer);cancelAnimationFrame(raf);hush();buzz(20);awake(false);idle();say('已停止')};
-function pick(){chips.querySelectorAll('button').forEach((b,i)=>{const on=+b.dataset.d===dur;b.setAttribute('aria-pressed',on);if(on)chips.style.setProperty('--i',i)})}
-chips.onclick=e=>{const b=e.target.closest('button');if(!b||running())return;buzz(12);if(+b.dataset.d===dur&&state==='idle')return;dur=+b.dataset.d;store('d',dur);clearInterval(timer);hush();pick();draw();idle()};
+function pick(){let i=[15,30,60].indexOf(dur);if(i<0)i=3;chips.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));chips.style.setProperty('--i',i);chips.style.setProperty('--c',i%2);chips.style.setProperty('--r',i>>1);text('cl',i===3?dur+' 秒':'自定义');$('cus').setAttribute('aria-label',i===3?`自定义秒数，当前 ${dur} 秒`:'自定义秒数')}
+function setDur(v){dur=v;store('d',v);clearInterval(timer);hush();pick();draw();idle()}
+function show(){text('v',buf||'0');$('val').classList.toggle('dim',fresh||!buf);$('ok').setAttribute('aria-disabled',!buf)}
+function panel(on){const p=$('pad');if(p.classList.contains('on')===on)return;p.classList.toggle('on',on);document.querySelectorAll('header,main,footer').forEach(e=>e.inert=on);if(!on)shutAt=Date.now();setTimeout(()=>$(on?'ok':'cus').focus({preventScroll:true}),60)}
+function openPad(){if(Date.now()-shutAt<400)return;buf=String(custom||dur);fresh=true;show();panel(true);try{history.pushState({pad:1},'')}catch(e){}}
+function shut(){const pushed=history.state&&history.state.pad;panel(false);if(pushed)history.back()}
+function press(k){const base=fresh&&k!=='del'?'':buf,next=k==='del'?base.slice(0,-1):base+k;fresh=false;if(next.length>3||next==='0'){buf=base;buzz([20,50,20])}else{buf=next;buzz(10)}show()}
+$('pad').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='no'){buzz(10);return shut()}if(b.id!=='ok')return press(b.dataset.k||b.textContent);if(!+buf)return buzz([20,50,20]);custom=+buf;store('c',custom);buzz(20);shut();setDur(custom)};
+addEventListener('popstate',()=>panel(false));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('pad').classList.contains('on'))shut()});
+chips.onclick=e=>{const b=e.target.closest('button');if(!b||running())return;buzz(12);if(b.id==='cus')return openPad();const v=+b.dataset.d;if(v!==dur||state!=='idle')setDur(v)};
 snd.onclick=()=>{sound=!sound;store('s',sound?1:0);snd.setAttribute('aria-pressed',sound);buzz(12);if(running()){sound?plan((end-Date.now())/1000):hush()}else{hush();if(audio())tone(880,0,.15,.5);if(state==='idle')text('hint',tip())}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;tick();if(running()){plan((end-Date.now())/1000);awake(true);cancelAnimationFrame(raf);loop()}});
-snd.setAttribute('aria-pressed',sound);pick();draw();$('num').lastElementChild.textContent=dur;$('hint').lastElementChild.textContent=tip();idle();
-requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add('ready')));
+snd.setAttribute('aria-pressed',sound);pick();draw();idle();
+requestAnimationFrame(()=>requestAnimationFrame(()=>{ready=true;document.body.classList.add('ready')}));
 </script>
 </body>
 </html>
