@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:;base-uri 'none';form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#e8eee9">
+<title>邮戳簿</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f6b4f'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='3'%3E%3Ccircle cx='32' cy='32' r='21'/%3E%3Ccircle cx='32' cy='32' r='15'/%3E%3Cpath d='M24 32l6 6 11-12'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{--bg:#e8eee9;--card:#fcfdfb;--ink:#14261f;--mute:#53655c;--line:#14261f1a;--fill:#14261f0d;--ac:#0f6b4f;--on:#fff;--red:#b3362b;--grain:#14261f12;--sh:0 1px 2px #123a2a14,0 10px 22px -14px #123a2a59;--serif:"Noto Serif CJK SC","Source Han Serif SC",serif;color-scheme:light}
+[data-theme=dark]{--bg:#0d1613;--card:#17241f;--ink:#e7efe9;--mute:#9db0a6;--line:#d8fbe81c;--fill:#d8fbe810;--ac:#5cc9a1;--on:#06261a;--red:#ff8a7c;--grain:#d8fbe80d;--sh:inset 0 1px #ffffff0d,0 2px 4px #0006,0 14px 26px -16px #000;color-scheme:dark}
+.c0{--c:#b3362b}.c1{--c:#1f5f99}.c2{--c:#0f6b4f}.c3{--c:#77449a}.c4{--c:#8a5a00}.c5{--c:#a83263}.c6{--c:#08707a}.c7{--c:#4a52a8}
+[data-theme=dark] .c0{--c:#ff8a7c}[data-theme=dark] .c1{--c:#7dbcf5}[data-theme=dark] .c2{--c:#5cc9a1}[data-theme=dark] .c3{--c:#caa0ee}[data-theme=dark] .c4{--c:#e7b95a}[data-theme=dark] .c5{--c:#f594bb}[data-theme=dark] .c6{--c:#63cdd8}[data-theme=dark] .c7{--c:#a9b0ff}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);overflow-y:scroll}
+body{color:var(--ink);font:15px/1.5 system-ui,sans-serif;background:radial-gradient(var(--grain) 1px,transparent 1.5px) 0 0/13px 13px;min-height:100vh;overflow-wrap:anywhere}
+[hidden]{display:none!important}#sheet:focus{outline:0}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none;min-width:0}
+button{cursor:pointer;transition:transform .15s,background-color .25s,color .25s,border-color .25s,opacity .25s}
+button:active{transform:scale(.95)}
+button:disabled{opacity:.4}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.wrap{max-width:1120px;margin:auto;padding:0 14px}
+header{padding-top:calc(18px + env(safe-area-inset-top,0px));display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+h1{font:700 27px/1.2 var(--serif);letter-spacing:.08em;margin-right:auto}
+.btn{min-height:44px;padding:8px 16px;border-radius:14px;background:var(--fill);font-weight:600}
+.pri{background:var(--ac);color:var(--on);box-shadow:0 8px 18px -10px var(--ac)}
+.due:after{content:"";display:inline-block;width:8px;height:8px;border-radius:9px;background:var(--red);margin-left:6px;vertical-align:top}
+.sum{padding-top:6px;color:var(--mute);font-variant-numeric:tabular-nums}
+.bar{height:5px;border-radius:5px;background:var(--fill);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--ac);transform-origin:left;transform:scaleX(0);transition:transform .45s}
+.top{position:sticky;top:0;z-index:3;background:var(--bg);padding:calc(10px + env(safe-area-inset-top,0px)) 0 8px}
+.field{display:block;width:100%;min-height:48px;padding:11px 15px;border-radius:15px;background:var(--card);border:1px solid var(--line);font-size:16px}
+textarea.field{resize:vertical;line-height:1.5}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:none}
+.chip{flex:none;max-width:220px;min-height:40px;padding:7px 14px;border-radius:30px;border:1.5px solid var(--line);background:var(--card);overflow-wrap:anywhere}
+.chip[aria-pressed=true]{background:var(--c,var(--ac));border-color:var(--c,var(--ac));color:var(--card);font-weight:600}
+.sub{max-height:0;overflow:hidden;opacity:0;visibility:hidden;transition:max-height .3s,opacity .3s,visibility .3s}
+.sub.on{max-height:140px;opacity:1;visibility:visible}
+.sub div{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;padding:6px 0 2px}
+.seg{display:flex;background:var(--fill);border-radius:14px;padding:3px}
+.seg button{min-height:38px;padding:4px 13px;border-radius:11px}
+.seg [aria-pressed=true]{background:var(--card);box-shadow:var(--sh);font-weight:700}
+#list{display:grid;grid-template-columns:minmax(0,1fr);gap:11px;padding-top:6px}
+@media(min-width:680px){#list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1020px){#list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{display:flex;align-items:center;background:var(--card);border-radius:20px 20px 20px 8px;box-shadow:var(--sh);border:1px solid var(--line)}
+.open{flex:1;text-align:left;padding:13px 6px 13px 16px;border-radius:inherit}
+.open:active{transform:scale(.985)}
+.no{display:block;font:12px var(--serif);color:var(--mute)}
+.open b{display:block;font-size:16.5px;line-height:1.35}
+.dom{display:block;color:var(--mute);font-size:13.5px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;font-size:12px;color:var(--mute)}
+.tag{color:var(--c);border:1px solid;border-radius:6px;padding:0 7px;max-width:100%}
+.seal{flex:none;width:60px;height:60px;margin:0 10px;border-radius:50%;border:1.5px dashed #6f8a7d99;color:var(--mute);font:700 14px/1.15 var(--serif);overflow:hidden;white-space:nowrap}
+.seal.n{border-style:solid;font-size:19px}
+.seal.on{color:var(--c);border:2px solid var(--c);box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px var(--c);transform:rotate(-11deg)}
+.empty{text-align:center;padding:44px 16px;color:var(--mute)}
+.mark{width:132px;height:132px;margin:0 auto 20px;border-radius:50%;border:3px double var(--ac);color:var(--ac);display:flex;align-items:center;justify-content:center;transform:rotate(-11deg);font:700 27px var(--serif)}
+.empty h2{color:var(--ink);font:700 21px var(--serif)}
+.empty .btn{margin-top:18px}
+.space{height:calc(104px + env(safe-area-inset-bottom,0px))}
+.fab{position:fixed;z-index:4;right:max(16px,calc(50% - 545px));bottom:calc(18px + env(safe-area-inset-bottom,0px));min-height:54px;padding:10px 22px;border-radius:19px}
+#layer{position:fixed;z-index:9;top:0;right:0;bottom:0;left:0;display:flex;align-items:flex-end;justify-content:center;visibility:hidden;transition:visibility .32s}
+#layer.on{visibility:visible}
+#dim{position:absolute;top:0;right:0;bottom:0;left:0;background:#04100b8c;opacity:0;transition:opacity .3s}
+#sheet{position:relative;width:100%;max-width:560px;max-height:92%;overflow:auto;overscroll-behavior:contain;background:var(--card);border-radius:26px 26px 0 0;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+#sheet:before{content:"";display:block;height:6px;background:repeating-linear-gradient(-45deg,#c4483c 0 12px,transparent 12px 18px,#2f6da8 18px 30px,transparent 30px 36px)}
+#layer.on #dim{opacity:1}#layer.on #sheet{transform:none}
+@media(min-width:680px){#layer{align-items:center}#sheet{border-radius:24px;transform:translateY(24px);opacity:0;transition:transform .32s,opacity .25s}#layer.on #sheet{opacity:1}}
+#body{padding:16px 18px calc(22px + env(safe-area-inset-bottom,0px))}
+#body h2{font:700 20px/1.4 var(--serif);margin-right:auto}
+#body h3{font-size:14px;margin:20px 0 8px}
+#body p{color:var(--mute);margin:8px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.row>.field{flex:1 1 150px;width:auto}
+.danger{color:var(--red)}
+#toast{position:fixed;z-index:12;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));max-width:480px;margin:auto;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;min-height:52px;border-radius:16px;background:var(--ink);color:var(--bg);box-shadow:0 14px 30px -12px #0008;opacity:0;visibility:hidden;transform:translateY(12px);transition:.28s}
+#toast.on{opacity:1;visibility:visible;transform:none}
+#toast span{flex:1}
+#toast button{flex:none;min-height:38px;padding:4px 14px;border-radius:10px;border:1px solid;font-weight:700}
+#warn{background:var(--red);color:var(--card);padding:10px 14px;border-radius:12px;margin-top:10px}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+<script>
+var pref='auto';try{pref=localStorage.getItem('youchuo.theme')||'auto'}catch(e){}
+function theme(){var d=pref==='dark'||(pref==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';document.querySelector('meta[name=theme-color]').content=d?'#0d1613':'#e8eee9'}
+theme()
+</script>
+</head>
+<body>
+<div id="app">
+<div class="wrap">
+<header><h1>邮戳簿</h1><button class="btn" id="tags">项目</button><button class="btn" id="more">备份</button></header>
+<p class="sum" id="sum" aria-live="polite"></p>
+<div class="bar" aria-hidden="true"><i id="prog"></i></div>
+<div id="warn" role="alert" hidden></div>
+</div>
+<div class="top"><div class="wrap">
+<input class="field" id="q" type="search" placeholder="搜邮箱、项目或备注" aria-label="搜索" autocomplete="off">
+<div class="chips" id="chips"></div>
+<div class="sub" id="sub"><div><span class="seg" id="seg"><button data-m="all">全部</button><button data-m="yes">已盖</button><button data-m="no">未盖</button></span><button class="btn" id="allon">本页全盖</button></div></div>
+</div></div>
+<main class="wrap"><div id="list"></div><div class="empty" id="empty" hidden></div><div class="space"></div></main>
+<button class="btn pri fab" id="add">＋ 添加邮箱</button>
+</div>
+<div id="layer" aria-hidden="true"><div id="dim"></div><div id="sheet" role="dialog" aria-modal="true" tabindex="-1"><div id="body"></div></div></div>
+<div id="toast" role="status"><span></span><button hidden></button></div>
+<script>
+const K='youchuo.v1',E='cubic-bezier(.2,.8,.2,1)',$=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const parse=r=>{try{const d=JSON.parse(r);return d&&Array.isArray(d.accounts)&&Array.isArray(d.services)&&d.accounts.every(a=>a&&typeof a.e==='string')?d:null}catch(e){return null}};
+let D={t:0,seq:1,services:[],accounts:[],bk:0,dirty:0},q='',f=null,mode='all',shown=null,timer,broken=false;
+const warn=m=>{$('#warn').textContent=m;$('#warn').hidden=!m};
+try{const raw=localStorage.getItem(K);if(raw){const d=parse(raw);if(d)D=d;else{broken=true;localStorage.setItem(K+'.bad.'+Date.now(),raw);warn('原记录读取异常，已另存一份原始数据。请用备份恢复。')}}}catch(e){}
+const db=new Promise((ok,no)=>{try{const r=indexedDB.open(K,1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>ok(r.result);r.onerror=no}catch(e){no(e)}});
+const store=(mode,fn)=>db.then(d=>new Promise((ok,no)=>{const x=d.transaction('s',mode),r=fn(x.objectStore('s'));x.oncomplete=()=>ok(r.result);x.onerror=x.onabort=no}));
+function save(edit){D.t=Date.now();if(edit!==false){D.dirty++;if(!$('#toast button').hidden)$('#toast').classList.remove('on')}const s=JSON.stringify(D);let ok=true;try{localStorage.setItem(K,s)}catch(e){ok=false}store('readwrite',o=>o.put(s,'d')).then(()=>{if(!broken)warn('')},()=>{if(!ok)warn('这次改动没能保存！请立刻点“备份”复制一份。')})}
+const ready=store('readonly',o=>o.get('d')).then(s=>{const d=parse(s);if(d&&d.t>D.t){D=d;save(false);render(true);toast('已从备用存储找回记录')}}).catch(()=>{});
+const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+function toast(m,label,fn){const t=$('#toast'),b=t.lastChild;clearTimeout(timer);t.firstChild.textContent=m;b.hidden=!label;b.textContent=label||'';b.onclick=()=>{t.classList.remove('on');fn()};t.classList.add('on');timer=setTimeout(()=>t.classList.remove('on'),label?7000:2600)}
+const svc=id=>D.services.find(s=>s.id===id),acc=id=>D.accounts.find(a=>a.id===id);
+function change(msg,fn){const snap=JSON.stringify(D);fn();save();render(true);toast(msg,'撤销',()=>{D=JSON.parse(snap);save();render(true);back()})}
+function keyed(box,items,make,update){const old=new Map([...box.children].map(n=>[n.dataset.id,n]));items.forEach((x,i)=>{const id=String(x.id);let n=old.get(id);if(!n){n=make();n.dataset.id=id}old.delete(id);update(n,x,i);if(box.children[i]!==n)box.insertBefore(n,box.children[i]||null)});old.forEach(n=>n.remove())}
+const set=(n,h)=>{if(n._h!==h){n._h=h;n.innerHTML=h}};
+const el=(tag,cls,h)=>{const n=document.createElement(tag);n.className=cls;n.innerHTML=h||'';return n};
+const match=a=>(!q||[a.e,a.m,...a.s.map(i=>(svc(i)||{}).n)].join(' ').toLowerCase().includes(q))&&(f===null||mode==='all'||a.s.includes(f)===(mode==='yes'));
+function render(refilter){
+if(f!==null&&!svc(f)){f=null;mode='all';refilter=true}
+const list=$('#list'),still=matchMedia('(prefers-reduced-motion:reduce)').matches,before=new Map([...list.children].filter(n=>!n.hidden).map(n=>[n,n.getBoundingClientRect()]));
+if(refilter||!shown)shown=new Set(D.accounts.filter(match).map(a=>a.id));
+keyed($('#chips'),[{id:0,n:'全部邮箱'},...D.services],()=>el('button','chip'),(n,s)=>{const on=f===(s.id||null);n.className='chip'+(s.id?' c'+s.c:'');n.setAttribute('aria-pressed',on);set(n,esc(s.n)+(s.id?' '+D.accounts.filter(a=>a.s.includes(s.id)).length:''))});
+const S=f===null?null:svc(f);
+keyed(list,D.accounts,()=>el('article','card','<button class="open"><span class="no"></span><b></b><span class="dom"></span><span class="tags"></span></button><button></button>'),(n,a,i)=>{const[o,b]=n.children,c=o.children,at=a.e.lastIndexOf('@');n.hidden=!shown.has(a.id);set(c[0],String(i+1).padStart(3,'0')+(a.m?'　有备注':''));set(c[1],esc(a.e.slice(0,at)));set(c[2],esc(a.e.slice(at)));set(c[3],a.s.map(id=>{const s=svc(id);return s?`<span class="tag c${s.c}">${esc(s.n)}</span>`:''}).join('')||'还没盖章');const on=S&&a.s.includes(f);b.className='seal'+(S?' c'+S.c+(on?' on':''):' n');set(b,S?(on?esc(Array.from(S.n).slice(0,2).join('')):'盖'):String(a.s.length));b.setAttribute('aria-label',S?a.e+' '+S.n:'查看 '+a.e);S?b.setAttribute('aria-pressed',on):b.removeAttribute('aria-pressed')});
+const total=D.accounts.length,done=S?D.accounts.filter(a=>a.s.includes(f)).length:D.accounts.filter(a=>a.s.length).length;
+$('#sum').textContent=S?`「${S.n}」已盖 ${done} 个，还差 ${total-done} 个`:`共 ${total} 个邮箱，${done} 个盖过章`;
+$('#prog').style.transform=`scaleX(${total?done/total:0})`;
+$('#sub').classList.toggle('on',!!S);
+document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+const none=!D.accounts.some(a=>shown.has(a.id));
+$('#empty').hidden=!none;
+if(none)set($('#empty'),total&&S&&mode==='no'&&!q?'<h2>全都盖过了</h2><p>这个项目没有漏掉的邮箱。</p>':total?'<h2>这里没有邮箱</h2><p>换个关键词，或切回“全部邮箱”。</p>':'<div class="mark">邮戳簿</div><h2>先把邮箱放进来</h2><p>整批粘贴一次就好，记录只留在这台设备上。</p><button class="btn pri" data-add>添加邮箱</button>');
+$('#more').classList.toggle('due',total>0&&(D.dirty>=20||(!D.bk&&total>=5)));
+if(!still)[...list.children].forEach(n=>{if(n.hidden||!n.animate)return;const r=n.getBoundingClientRect();if(r.top>innerHeight||r.bottom<0)return;const o=before.get(n);if(!o)n.animate([{opacity:.35,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:260,easing:E});else if(Math.abs(o.top-r.top)+Math.abs(o.left-r.left)>1)n.animate([{transform:`translate(${o.left-r.left}px,${o.top-r.top}px)`},{transform:'none'}],{duration:300,easing:E})})}
+let view=null,opener=null;
+function show(fn){const was=$('#layer').classList.contains('on');view=fn;fn();$('#sheet').scrollTop=0;if(!was){opener=document.activeElement;history.pushState({sheet:1},'');$('#layer').classList.add('on');$('#layer').setAttribute('aria-hidden','false');document.documentElement.style.overflow='hidden';$('#app').inert=true;setTimeout(()=>$('#sheet').focus({preventScroll:true}),50)}else if($('#body').animate)$('#body').animate([{opacity:0},{opacity:1}],220)}
+const back=()=>{if(view){view=null;history.back()}};
+function hide(){$('#layer').classList.remove('on');$('#layer').setAttribute('aria-hidden','true');document.documentElement.style.overflow='';$('#app').inert=false;view=null;document.activeElement.blur();if(opener&&opener.isConnected)opener.focus({preventScroll:true})}
+addEventListener('popstate',hide);
+const head=t=>`<div class="row"><h2>${t}</h2><button class="btn" data-a="close">完成</button></div>`;
+function addService(name){name=name.trim();if(!name)return null;let s=D.services.find(x=>x.n.toLowerCase()===name.toLowerCase());if(!s){s={id:D.seq++,n:name,c:D.services.length%8};D.services.push(s)}return s}
+function detail(id){show(()=>{const a=acc(id);$('#body').innerHTML=head('邮箱')+`<p style="color:var(--ink);font-size:18px;user-select:all">${esc(a.e)}</p><button class="btn" data-a="copy">复制地址</button><h3>注册过什么（点一下盖章，再点取消）</h3><div class="row" id="picks"></div><div class="row"><input class="field" id="new" maxlength="30" placeholder="新项目，如：视频会员" aria-label="新项目名称"><button class="btn" data-a="new">盖上</button></div><h3>备注</h3><textarea class="field" id="note" rows="3" placeholder="昵称、用途等，请别写密码" aria-label="备注">${esc(a.m||'')}</textarea><div class="row"><button class="btn danger" data-a="del">删除这个邮箱</button></div>`;
+const picks=()=>{keyed($('#picks'),D.services,()=>el('button',''),(n,s)=>{n.className='chip c'+s.c;n.setAttribute('aria-pressed',a.s.includes(s.id));set(n,esc(s.n))})};picks();
+$('#picks').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.id,at=a.s.indexOf(i);at<0?a.s.push(i):a.s.splice(at,1);buzz(12);save();picks();render()};
+$('#note').oninput=e=>{a.m=e.target.value;save();render()};
+const make=()=>{const s=addService($('#new').value);if(!s)return $('#new').focus();if(!a.s.includes(s.id))a.s.push(s.id);$('#new').value='';buzz(12);save();picks();render()};
+$('#new').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)make()};
+view.act=k=>{if(k==='new')make();if(k==='copy')copy(a.e,()=>toast('地址已复制'));if(k==='del'){back();change('已删除 '+a.e,()=>D.accounts=D.accounts.filter(x=>x.id!==id))}}})}
+function extract(text){text=text.replace(/([\w.+-]*)\{(\d+)-(\d+)\}([\w.+-]*@[\w.-]+)/g,(m,a,x,y,b)=>{const r=[],w=x[0]==='0'?x.length:0;for(let i=+x;i<=+y&&r.length<500;i++)r.push(a+String(i).padStart(w,'0')+b);return r.join(' ')});const have=new Set(D.accounts.map(a=>a.e.toLowerCase())),fresh=[];let dup=0;(text.match(/[\w.%+-]+@[\w-]+(\.[\w-]+)+/g)||[]).forEach(e=>{const k=e.toLowerCase();if(have.has(k))dup++;else{have.add(k);fresh.push(e)}});return{fresh,dup}}
+function adding(){show(()=>{$('#body').innerHTML=head('添加邮箱')+`<p>长按下框粘贴。一行一个或混在文字里都能认出来。连号可以写成 abc{1-100}@qq.com</p><textarea class="field" id="paste" rows="7" aria-label="粘贴邮箱" autocapitalize="off" spellcheck="false"></textarea><p id="found" aria-live="polite">还没认出邮箱</p><button class="btn pri" id="go" data-a="go" disabled>添加</button>`;let r={fresh:[]};
+$('#paste').oninput=e=>{r=extract(e.target.value);$('#found').textContent=`认出 ${r.fresh.length} 个新邮箱`+(r.dup?`，跳过 ${r.dup} 个重复`:'');$('#go').disabled=!r.fresh.length;$('#go').textContent=r.fresh.length?`添加 ${r.fresh.length} 个`:'添加'};
+view.act=()=>{const n=r.fresh.length;if(!n)return;back();q=$('#q').value='';f=null;mode='all';change(`已添加 ${n} 个邮箱`,()=>r.fresh.forEach(e=>D.accounts.push({id:D.seq++,e,s:[],m:''})));buzz(20);if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}})}
+function projects(){show(()=>{$('#body').innerHTML=head('项目')+'<p>每个项目是一枚章。改名直接在框里改。</p><div id="rows"></div><div class="row"><input class="field" id="new" maxlength="30" placeholder="新项目名称" aria-label="新项目名称"><button class="btn pri" data-a="new">新建</button></div>';
+const rows=()=>keyed($('#rows'),D.services,()=>el('div','row','<input class="field" maxlength="30" aria-label="项目名称"><button class="btn danger">删除</button>'),(n,s)=>{if(document.activeElement!==n.firstChild)n.firstChild.value=s.n;n.firstChild.style.borderLeft='5px solid var(--c)';n.className='row c'+s.c});rows();
+$('#rows').oninput=e=>{const s=svc(+e.target.parentNode.dataset.id),v=e.target.value.trim();if(v){s.n=v;save();render()}};
+$('#rows').onclick=e=>{if(e.target.tagName!=='BUTTON')return;const s=svc(+e.target.parentNode.dataset.id);change(`已删除项目「${s.n}」`,()=>{D.services=D.services.filter(x=>x!==s);D.accounts.forEach(a=>a.s=a.s.filter(i=>i!==s.id))});rows()};
+const make=()=>{if(!addService($('#new').value))return $('#new').focus();$('#new').value='';save();rows();render()};
+$('#new').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)make()};view.act=make})}
+function copy(text,done){const old=()=>{const t=el('textarea','');t.value=text;t.style.cssText='position:fixed;opacity:0';$('#sheet').appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();ok?done():toast('复制失败，请长按文字手动复制')};navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(text).then(done,old):old()}
+const backup=()=>JSON.stringify(D);
+const saved=()=>{D.bk=Date.now();D.dirty=0;save(false);render();if(view===settings.view)settings.status()};
+function merge(o){const ids={};o.services.forEach(s=>{const t=addService(String(s.n));if(t)ids[s.id]=t.id});const map=new Map(D.accounts.map(a=>[a.e.toLowerCase(),a]));o.accounts.forEach(a=>{let t=map.get(a.e.toLowerCase());if(!t){t={id:D.seq++,e:a.e,s:[],m:''};D.accounts.push(t);map.set(a.e.toLowerCase(),t)}(a.s||[]).forEach(i=>{if(ids[i]&&!t.s.includes(ids[i]))t.s.push(ids[i])});if(!t.m&&a.m)t.m=String(a.m)})}
+function restore(text){const d=parse(text.trim());if(!d)return toast('这不是完整的备份内容，请重新复制全部文字');back();change('备份已合并',()=>merge(d));broken=false;warn('')}
+function settings(){show(settings.view)}
+settings.status=()=>{const d=D.bk?Math.floor((Date.now()-D.bk)/864e5):-1;$('#state').textContent=(d<0?'还没有备份过。':d?`上次备份在 ${d} 天前。`:'今天备份过。')+(D.dirty?`之后改动了 ${D.dirty} 次。`:'')};
+settings.view=()=>{$('#body').innerHTML=head('备份')+`<p id="state"></p><div class="row"><button class="btn pri" data-a="copy">复制备份</button><button class="btn" data-a="file">存成文件</button></div><p>复制后粘到自己的私密笔记里。备份含全部邮箱，别传到公开仓库。</p><textarea class="field" id="out" rows="4" readonly hidden aria-label="备份内容"></textarea><h3>从备份恢复</h3><textarea class="field" id="in" rows="3" placeholder="把备份文字粘到这里" aria-label="备份文字"></textarea><div class="row"><button class="btn" data-a="in">合并恢复</button><button class="btn" data-a="pick">选择备份文件</button><input type="file" id="file" hidden></div><p>恢复只会补充，不会删掉现有记录。</p><h3>外观</h3><span class="seg" id="th"><button data-t="auto">跟随系统</button><button data-t="light">浅色</button><button data-t="dark">深色</button></span><p>邮箱只存在本机浏览器里，网页不会联网发送。清除 Via 的网站数据会一并删除，请常备份。</p>`;
+settings.status();
+const th=()=>document.querySelectorAll('#th button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===pref));th();
+$('#th').onclick=e=>{const t=e.target.dataset.t;if(!t)return;pref=t;try{localStorage.setItem('youchuo.theme',t)}catch(x){}theme();th()};
+$('#file').onchange=e=>{const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=()=>restore(r.result);r.readAsText(file)};
+settings.view.act=k=>{if(k==='copy'){const s=backup();$('#out').value=s;copy(s,()=>{saved();toast('备份已复制，记得粘贴保存')});$('#out').hidden=false}
+if(k==='file'){const a=el('a','');a.href=URL.createObjectURL(new Blob([backup()],{type:'application/json'}));a.download='邮戳簿备份-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);toast('请到下载列表确认文件','已存好',saved)}
+if(k==='in')restore($('#in').value);if(k==='pick')$('#file').click()}};
+$('#body').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;b.dataset.a==='close'?back():view&&view.act&&view.act(b.dataset.a)};
+$('#dim').onclick=back;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&view)back()});
+$('#add').onclick=adding;$('#more').onclick=settings;$('#tags').onclick=projects;
+$('#empty').onclick=e=>{if(e.target.closest('[data-add]'))adding()};
+$('#q').oninput=e=>{q=e.target.value.trim().toLowerCase();render(true)};
+const top_=()=>{const w=$('.top').previousElementSibling,y=w.offsetTop+w.offsetHeight;if(scrollY>y)scrollTo(0,y)};
+$('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;f=+b.dataset.id||null;mode='all';top_();render(true);buzz(6)};
+$('#seg').onclick=e=>{if(!e.target.dataset.m)return;mode=e.target.dataset.m;top_();render(true)};
+$('#allon').onclick=()=>{const t=D.accounts.filter(a=>shown.has(a.id)&&!a.s.includes(f));if(!t.length)return toast('本页已经全部盖好');const id=f;change(`给 ${t.length} 个邮箱盖了章`,()=>t.forEach(a=>a.s.push(id)));buzz(30)};
+$('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=acc(+b.parentNode.dataset.id);if(b.classList.contains('open')||f===null)return detail(a.id);const i=a.s.indexOf(f);i<0?a.s.push(f):a.s.splice(i,1);buzz(i<0?18:6);save();render();if(i<0&&b.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)b.animate([{transform:'scale(1.35) rotate(8deg)',opacity:.2},{transform:'scale(.92) rotate(-14deg)',opacity:1},{transform:'rotate(-11deg)'}],{duration:340,easing:E})};
+addEventListener('storage',e=>{if(e.key===K){const d=parse(e.newValue);if(d&&d.t>D.t){D=d;render(true)}}});
+const mq=matchMedia('(prefers-color-scheme:dark)');mq.addEventListener?mq.addEventListener('change',theme):mq.addListener(theme);
+if(history.state&&history.state.sheet)history.replaceState(null,'');
+render(true);
+</script>
+</body>
+</html>
